@@ -6,7 +6,7 @@ import styles from "./index.module.css"
 const supportPhaseLabels = {
   oss: 'Community support',
   enterprise: 'Commercial support',
-  expert: 'Supported with Expert Services',
+  expert: 'Broadcom Software Extended Support',
   future: 'Future release',
 };
 

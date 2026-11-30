@@ -58,7 +58,7 @@ export default function SupportTimeline({rows, now}) {
               const ossEnd = row.endOfCommunitySupportDate
                 ? row.endOfCommunitySupportDate.getTime() + DAY
                 : enterpriseEnd;
-              const description = `${row.release}: ${isFuture ? 'planned release' : 'released'} ${row.releaseDate}; community support until ${row.endOfCommunitySupport}; commercial support until ${row.endOfCommercialSupport}; supported with Expert Services afterwards.`;
+              const description = `${row.release}: ${isFuture ? 'planned release' : 'released'} ${row.releaseDate}; community support until ${row.endOfCommunitySupport}; commercial support until ${row.endOfCommercialSupport}; supported with Broadcom Software Extended Support afterwards.`;
 
               return (
                 <div key={row.release} className={styles.release} role="img" aria-label={description}>
@@ -96,10 +96,10 @@ export default function SupportTimeline({rows, now}) {
         </div>
         <div className={styles.legendItem}>
           <dt><span className={`${styles.swatch} ${styles.enterprise}`} aria-hidden="true" />Commercial support</dt>
-          <dd>Commercial support from RabbitMQ experts during the community support timeline, plus extended support after the end of community support.</dd>
+          <dd>Commercial support from RabbitMQ experts during the community support timeline and continuing after the end of community support.</dd>
         </div>
         <div className={styles.legendItem}>
-          <dt><span className={`${styles.swatch} ${styles.expert}`} aria-hidden="true" />Supported with Expert Services</dt>
+          <dt><span className={`${styles.swatch} ${styles.expert}`} aria-hidden="true" /><Link href="https://docs.broadcom.com/doc/ca-extended-support">Broadcom Software Extended Support</Link></dt>
           <dd>Dedicated expertise to guide and assist with RabbitMQ patching and upgrade planning long after standard support timelines have ended.</dd>
         </div>
         <div className={styles.legendItem}>
