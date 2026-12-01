@@ -706,7 +706,7 @@ tcp_listen_options.recbuf = 196608
 The same example for MQTT:
 
 ```ini
-mqtt.tcp_listen_options.backlog = 128
+mqtt.tcp_listen_options.backlog = 1024
 mqtt.tcp_listen_options.nodelay = true
 mqtt.tcp_listen_options.linger.on      = true
 mqtt.tcp_listen_options.linger.timeout = 0
@@ -864,7 +864,7 @@ tcp_listen_options.recbuf  = 32768
 The same example for MQTT:
 
 ```ini
-mqtt.tcp_listen_options.backlog = 128
+mqtt.tcp_listen_options.backlog = 1024
 mqtt.tcp_listen_options.nodelay = true
 mqtt.tcp_listen_options.linger.on      = true
 mqtt.tcp_listen_options.linger.timeout = 0
@@ -1007,7 +1007,7 @@ In the [classic config format](./configure#erlang-term-config-file):
 ].
 ```
 
-Default value is 128. When pending connection queue length grows beyond this value,
+Default value is 128, and 1024 for MQTT. When pending connection queue length grows beyond this value,
 connections will be rejected by the operating system. See also `net.core.somaxconn`
 in the kernel tuning section.
 
@@ -1157,9 +1157,10 @@ are effective for both IPv4 and IPv6 connections):
       <td>
         Size of the listen queue (how many connections are in
         the process of being established at the same time).
-        Default is 128. Increase to 4096 or higher to support
-        inbound connection bursts, e.g. when clients reconnect
-        en masse.
+        Default is 4096 since Linux 5.4, and 128 on older kernels.
+        It caps the <code>backlog</code> listener option, so it must be at
+        least as large as the configured backlog. Increase both to support
+        inbound connection bursts, e.g. when clients reconnect en masse.
       </td>
     </tr>
     <tr>
@@ -1287,7 +1288,7 @@ TCP stack tuning is a broad topic that is covered in much detail elsewhere:
 
 Below is the default TCP socket option configuration used by RabbitMQ:
 
- * TCP connection backlog is limited to 128 connections
+ * TCP connection backlog is limited to 128 connections, and 1024 for MQTT
  * Nagle's algorithm is deactivated
  * Server socket lingering is enabled with the timeout of 0
 

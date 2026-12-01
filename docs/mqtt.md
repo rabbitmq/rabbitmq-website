@@ -36,8 +36,8 @@ This guide covers the following topics:
  * [How to enable the plugin](#enabling-plugin)
  * [Supported MQTT features](#features) and [limitations](#limitations)
  * [MQTT plugin implementation overview](#implementation)
+ * The [QoS 0 registry](#qos0-subscriptions) and the [MQTT QoS 0 queue type](#qos0-queue-type)
  * When (not) to use [quorum queues](#quorum-queues)
- * [MQTT QoS 0 queue type](#qos0-queue-type)
  * [Users and authentication](#authentication) and [remote connections](#local-vs-remote)
  * [Key configurable settings](#config) of the plugin
  * [TLS support](#tls)
@@ -87,16 +87,20 @@ There is also support for multi-tenancy.
 
 ### Mapping MQTT to the AMQP 0.9.1 model
 
-RabbitMQ core implements the AMQP 0.9.1 protocol.
+RabbitMQ core implements the AMQP 0.9.1 model.
 The plugin builds on top of the AMQP 0.9.1 entities: [exchanges](/tutorials/amqp-concepts#exchanges), [queues](./queues), and bindings.
 Messages published to MQTT topics are routed by an AMQP 0.9.1 topic exchange.
-MQTT subscribers consume from queues bound to the topic exchange.
+MQTT subscribers consume from queues bound to the topic exchange, with one exception:
+QoS 0 subscriptions of sessions that last only as long as the network connection are kept in memory by the [QoS 0 registry](#qos0-subscriptions),
+without a queue metadata record and without bindings in the [metadata store](./metadata-store).
 
-The MQTT plugin creates a dedicated queue per MQTT subscriber. To be more precise, there could be 0, 1, or 2 queues per MQTT session:
+The MQTT plugin creates at most two queues per MQTT session:
 
-* There are 0 queues for an MQTT session if the MQTT client never sends a [SUBSCRIBE](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901161) packet. The MQTT client is only publishing messages.
-* There is 1 queue for an MQTT session if the MQTT client creates one or multiple subscriptions with the same QoS level.
-* There are 2 queues for an MQTT session if the MQTT client creates subscriptions with both QoS levels: QoS 0 and QoS 1.
+* A queue for the QoS 1 subscriptions of the session.
+* A queue for the QoS 0 subscriptions of the session, if the session outlasts the network connection,
+or in the cases listed in section [MQTT QoS 0 Queue Type](#qos0-queue-type).
+
+An MQTT client that never sends a [SUBSCRIBE](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901161) packet, and only publishes messages, has no queues.
 
 When listing queues you will observe the queue naming pattern `mqtt-subscription-<MQTT client ID>qos[0|1]` where `<MQTT client ID>` is the MQTT [client identifier](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901059) and `[0|1]` is either `0` for a QoS 0 subscription or `1` for a QoS 1 subscription.
 Having a separate queue per MQTT subscriber allows every MQTT subscriber to receive its own copy of the application message.
@@ -110,14 +114,14 @@ A queue is an implementation detail of how RabbitMQ implements the MQTT protocol
 An MQTT client can publish a message to any queue type.
 For that to work, a [classic queue](./classic-queues), [quorum queue](./quorum-queues), or [stream](./streams) must be bound to the topic exchange with a binding key matching the topic of the [PUBLISH](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901100) packet.
 
-The MQTT plugin creates a classic queue, quorum queue, or [MQTT QoS 0 queue](#qos0-queue-type) per MQTT subscriber.
-By default, the plugin creates a classic queue.
+The MQTT plugin creates classic queues, quorum queues, or [MQTT QoS 0 queues](#qos0-queue-type) for MQTT subscribers.
+By default, the plugin creates classic queues.
 
 The plugin can be configured to create quorum queues (instead of classic queues) for subscribers whose MQTT session lasts longer than their MQTT network connection.
 This is explained in section [Quorum Queues](#quorum-queues).
 
-The plugin creates an MQTT QoS 0 queue for QoS 0 subscribers whose MQTT session last as long as their MQTT network connection.
-This is explained in section [MQTT QoS 0 queue type](#qos0-queue-type).
+QoS 0 subscriptions of sessions that last only as long as the MQTT network connection are usually kept in the [QoS 0 registry](#qos0-subscriptions).
+They still use the MQTT QoS 0 queue type, but the plugin creates no queue metadata record for them.
 
 ### [Queue Properties](./queues#properties) and [Arguments](./queues#optional-arguments)
 
@@ -168,12 +172,149 @@ Because of this translation, the asterisk ("*") in an MQTT topic filter acts as 
 and topic filters that translate to the same binding key, such as `cities/*` and `cities/+` or
 `cities.london` and `cities/london`, are treated as the same subscription.
 
+## QoS 0 Registry {#qos0-subscriptions}
+
+The **QoS 0 registry** keeps a subscription in memory, without a queue metadata record and without bindings in the [metadata store](./metadata-store), if both of the following conditions are met:
+
+1. The MQTT client subscribes with QoS 0.
+2. The MQTT 5.0 client connects with a [Session Expiry Interval](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901048) of 0, or the MQTT 3.1 or 3.1.1 client connects with CleanSession set to 1.
+
+The second condition means that the MQTT session lasts only as long as the network connection.
+Many IoT devices subscribe this way, for example to receive commands from backend applications on a topic of their own.
+
+### How It Works {#qos0-registry}
+
+Each node runs its own QoS 0 registry, a process that keeps the QoS 0 subscriptions of the connections on that node in memory.
+The registries tell each other which topic filters have subscribers on which node, but not which connections subscribed.
+Nothing is written to the metadata store or to disk.
+Messages are still delivered by the [MQTT QoS 0 queue type](#qos0-queue-type) to the mailbox of the MQTT connection process of the subscriber,
+so metrics of these subscriptions, such as `rabbitmq_global_messages_delivered_total`, have label `queue_type="rabbit_mqtt_qos0_queue"`.
+
+This makes a difference when many devices reconnect at the same time, for example when a node fails, during a rolling upgrade, or when a load balancer moves connections:
+
+* A queue metadata record and its bindings cost several writes to the metadata store per device on connect, subscribe and disconnect, and a majority of nodes has to agree on each of them.
+  In contrast, a subscription in the registry costs a few in-memory operations on the node of the device, plus a message to the other nodes when a node gets its first subscriber for a topic filter or loses its last one.
+  Using the registry, devices can therefore subscribe again as fast as the nodes accept their connections.
+* The queue metadata records and bindings of a failed node stay in the metadata store until that node restarts.
+  In contrast, with the registry, when a node fails, the other nodes drop the subscriptions of its connections right away.
+
+Publishers of all protocols reach these subscribers through the MQTT topic exchange, just like they reach queues bound to it.
+A publisher sends a message directly to the matching subscribers on its own node, and one copy to each other node that has matching subscribers, where a **relay** process delivers it to the subscribers on that node.
+
+After the SUBACK, publishers on the node of the subscriber route messages to the new subscription right away, and publishers on other nodes shortly after.
+This is a similar "eventual consistency" semantic as for bindings in the metadata store.
+
+Each node routes messages only to the topic filters that it has received from the other nodes.
+When a node detects that another node is down or unreachable, it drops the topic filters of that node, and receives them again after the node reconnects.
+In the meantime, a message whose only matching subscribers are on that node is [unroutable](./publishers#unroutable).
+A node that starts waits for at most 15 seconds to receive the topic filters of the other nodes before it accepts client connections.
+
+### Differences From Queue Metadata Records {#qos0-registry-differences}
+
+Because subscriptions in the registry have no queue metadata record and no bindings in the metadata store:
+
+* They are not listed by `rabbitmqctl list_queues` and `rabbitmqctl list_bindings`, nor as queues and bindings in the management UI and the HTTP API.
+  The page of an MQTT connection in the management UI and the `GET /api/connections/{name}/mqtt` HTTP API endpoint show the subscriptions of that connection.
+  The management UI also shows the number of these subscriptions on the page of each node and on the Overview page
+* Cluster-wide queue limits don't apply. Use `mqtt.max_subscriptions_per_session` instead, see [Subscription Limits](#subscription-limits)
+* Permissions are checked as if the client declared, bound and consumed from a queue named `mqtt-subscription-<MQTT client ID>qos0`, so existing [permissions](#authorization-and-queue-permissions) keep working
+* In MQTT 5.0, if the only subscription that matches a QoS 1 PUBLISH is the publisher's own subscription with No Local set, the PUBACK reason code is Success (`0x00`) instead of No matching subscribers (`0x10`).
+  The MQTT 5.0 specification allows both
+
+### Operations {#qos0-registry-operations}
+
+* The registry is used once the `rabbitmq_5.0.0` [feature flag](./feature-flags) is enabled.
+  Clients that subscribed with QoS 0 before the flag was enabled keep their queue metadata record `mqtt-subscription-<MQTT client ID>qos0` and its bindings until they disconnect
+* The MQTT plugin must be enabled on all cluster nodes, and `mqtt.exchange` must be the same on all nodes
+* The MQTT exchange must not be auto-delete, and must not be deleted while clients are subscribed
+* Apply [federation](./federated-exchanges) policies to the MQTT exchange before clients connect.
+  Exchange federation learns from the bindings of an exchange which messages to fetch from the upstream, so QoS 0 subscriptions to an exchange with a federation policy use [queue metadata records and bindings](#qos0-queue-type) instead of the registry.
+  If a federation policy is applied to an exchange that already has subscriptions in the registry, their clients are disconnected within 30 seconds and use queue metadata records when they reconnect.
+  A federated exchange that is bound to the MQTT exchange works with the registry
+
+If the registry doesn't work for a use case, it can be turned off in [`rabbitmq.conf`](./configure#config-file):
+
+```ini
+mqtt.qos0_registry = false
+```
+
+### MQTT QoS 0 Queue Type {#qos0-queue-type}
+
+The MQTT QoS 0 queue type delivers the messages of QoS 0 subscriptions of clean sessions, whether the subscriptions are in the [registry](#qos0-registry) or not.
+
+Instead of using the registry, the plugin creates a queue metadata record of this queue type for the client, named `mqtt-subscription-<MQTT client ID>qos0`,
+and stores it with its bindings in the metadata store like the records of other queues, in the following cases:
+
+* The `rabbitmq_5.0.0` feature flag is not enabled
+* The MQTT exchange has a federation policy
+* `mqtt.qos0_registry` is set to `false`
+
+The MQTT QoS 0 queue type can be thought of as a “pseudo” or “virtual” queue:
+It is very different from the other queue types (classic queues, quorum queues, and streams) in the sense that this queue type is neither a separate Erlang process nor does it store messages on disk.
+Instead, this queue type is a subset of the Erlang process mailbox.
+MQTT messages are directly sent to the MQTT connection process of the subscribing client.
+In other words, MQTT messages are sent to any “online” MQTT subscribers.
+
+It is more accurate to think of the queue being "skipped".
+The fact that sending messages directly to the MQTT connection process is implemented as a queue type is to simplify routing of messages and protocol interoperability,
+such that messages can not only be sent from the MQTT publishing connection process, but also from AMQP 1.0, AMQP 0.9.1, or STOMP publishers.
+
+The [Native MQTT](/blog/2023/03/21/native-mqtt#new-mqtt-qos-0-queue-type) blog post describes the MQTT QoS 0 queue type in more detail.
+
+### Overload Protection {#overload-protection}
+
+QoS 0 messages for clean MQTT sessions have no flow control, with or without the registry.
+MQTT messages might therefore arrive faster in the target MQTT connection process mailbox than being delivered from the target MQTT connection process to the MQTT subscribing client.
+This can happen when the network connection between MQTT subscribing client and RabbitMQ is poor or in a large fan-in scenario where many publishers overload a single MQTT subscribing client.
+
+To protect against high [memory usage](./memory-use) due to MQTT QoS 0 messages piling up in the MQTT connection process mailbox, RabbitMQ intentionally drops QoS 0 messages for a subscriber if both conditions are true:
+
+1. the number of messages in the MQTT connection process mailbox exceeds the configured `mqtt.mailbox_soft_limit` (defaults to 200), and
+1. the socket sending to the MQTT client is busy (not sending fast enough due to TCP backpressure).
+
+Note that there can be other messages in the process mailbox (e.g. applications messages sent from the MQTT subscribing client to RabbitMQ or confirmations from another queue type to the MQTT connection process) which are obviously not dropped.
+However, these other messages also contribute to the `mqtt.mailbox_soft_limit`.
+
+Setting `mqtt.mailbox_soft_limit` to 0 disables this mechanism.
+Setting `mqtt.mailbox_soft_limit` to a very high value decreases the likelihood of intentionally dropping QoS 0 messages while increasing the risk of causing a cluster wide memory alarm
+(especially if the message payloads are large or if there are many overloaded subscribers).
+
+The `mqtt.mailbox_soft_limit` can be thought of a [queue length limit](./maxlength) (although not precisely because, as mentioned previously, the Erlang process mailbox can contain other messages than MQTT application messages).
+This is why the configuration key `mqtt.mailbox_soft_limit` contains the word `soft`.
+The described overload protection mechanism corresponds roughly to [overflow behaviour](./maxlength#overflow-behaviour) `drop-head` that exists in classic queues and quorum queues.
+
+For subscriptions in the [registry](#qos0-registry), messages from publishers on other nodes are delivered by **relay** processes on the node of the subscriber.
+Each node runs a pool of relay processes, and a publisher always uses the same relay process on a given node.
+A relay process estimates how long it takes to deliver the messages in its mailbox.
+When that's longer than `mqtt.qos0_relay_max_wait_ms`, or when its mailbox holds more than half of `mqtt.qos0_relay_mailbox_hard_limit` messages,
+it drops the messages of the publishers that took at least their fair share of its time, and keeps delivering the messages of the other publishers.
+Above `mqtt.qos0_relay_mailbox_hard_limit` messages, it drops all messages.
+
+```ini
+# twice the number of schedulers by default, at most 1024
+mqtt.qos0_relay_pool_size = 16
+# 1000 milliseconds by default, 0 disables this limit
+mqtt.qos0_relay_max_wait_ms = 1000
+# 100,000 messages by default, 0 disables this limit
+mqtt.qos0_relay_mailbox_hard_limit = 100000
+```
+
+To make sure that RabbitMQ never drops QoS 0 messages intentionally, set `mqtt.mailbox_soft_limit`, `mqtt.qos0_relay_max_wait_ms` and `mqtt.qos0_relay_mailbox_hard_limit` to `0`. However, this is not recommended since this risks RabbitMQ nodes running out of memory.
+
+The following Prometheus metric reported by a given RabbitMQ node shows how many QoS 0 messages its MQTT connections and relay processes dropped in total during the lifetime of that node:
+```bash
+rabbitmq_global_messages_dead_lettered_maxlen_total{queue_type="rabbit_mqtt_qos0_queue",dead_letter_strategy="disabled"} 0
+```
 ## Using Quorum Queues {#quorum-queues}
 
 Using the `mqtt.durable_queue_type` option, it is possible to opt in to use [quorum queues](./quorum-queues) for subscribers whose MQTT session lasts longer than their MQTT network connection.
 
-**This value must only be enabled for new clusters** before any clients declare durable subscriptions.
-Since a queue type cannot be changed after declaration, if the value of this setting is changed for an existing cluster, clients with an existing durable state would run into a queue type mismatch error and **fail to subscribe**.
+:::warning
+
+This value must only be enabled for new clusters before any clients declare durable subscriptions.
+Since a queue type cannot be changed after declaration, if the value of this setting is changed for an existing cluster, clients with an existing durable state would run into a queue type mismatch error and fail to subscribe.
+
+:::
 
 Below is a [rabbitmq.conf](./configure#config-file) example that opts in to use quorum queues:
 
@@ -193,64 +334,10 @@ While quorum queues are designed for data safety and predictable efficient recov
 from replica failures, they also have downsides. A quorum queue by definition requires
 at least three replicas in the cluster. Therefore quorum queues take longer to declare
 and delete, and are not a good fit for environments with [high client connection churn](./networking#dealing-with-high-connection-churn) or
-environments with many (hundreds of thousands) subscribers.
+environments with many (hundreds of thousands) MQTT subscribers.
 
 Quorum queues are a great fit for a few (hundreds) longer lived clients that actually care a great deal about data safety.
 
-## MQTT QoS 0 queue type {#qos0-queue-type}
-
-The MQTT plugin creates an MQTT QoS 0 queue if the following two conditions are met:
-
-1. The MQTT client subscribes with QoS 0.
-2. The MQTT 5.0 client connects with a [Session Expiry Interval](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901048) of 0, or the MQTT 3.1.1 client connects with CleanSession set to 1.
-
-The second condition means that the MQTT session lasts only as long as the network connection.
-
-The MQTT QoS 0 queue type can be thought of as a “pseudo” or “virtual” queue:
-It is very different from the other queue types (classic queues, quorum queues, and streams) in the sense that this new queue type is neither a separate Erlang process nor does it store messages on disk.
-Instead, this queue type is a subset of the Erlang process mailbox.
-MQTT messages are directly sent to the MQTT connection process of the subscribing client.
-In other words, MQTT messages are sent to any “online” MQTT subscribers.
-
-It is more accurate to think of the queue being "skipped".
-The fact that sending messages directly to the MQTT connection process is implemented as a queue type is to simplify routing of messages and protocol interoperability,
-such that messages can not only be sent from the MQTT publishing connection process, but also from an AMQP 0.9.1 [channel](./channels) process.
-The latter enables sending messages from an AMQP 0.9.1, AMQP 1.0 or STOMP client directly to the MQTT subscriber connection process skipping a dedicated queue process.
-
-The benefits of using the MQTT QoS 0 queues type are:
-
-1. Support for larger fanouts, e.g. sending a message from the "cloud" (RabbitMQ) to all devices (MQTT clients).
-1. Lower [memory usage](./memory-use)
-1. Lower publisher confirm latency
-1. Lower end-to-end latency
-
-Because the MQTT QoS 0 queue type has no flow control, MQTT messages might arrive faster in the MQTT connection process mailbox than being delivered from the MQTT connection process to the MQTT subscribing client.
-This can happen when the network connection between MQTT subscribing client and RabbitMQ is poor or in a large fan-in scenario where many publishers overload a single MQTT subscribing client.
-
-### Overload protection
-
-To protect against high [memory usage](./memory-use) due to MQTT QoS 0 messages piling up in the MQTT connection process mailbox, RabbitMQ intentionally drops QoS 0 messages from the MQTT QoS 0 queue if both conditions are true:
-
-1. the number of messages in the MQTT connection process mailbox exceeds the configured `mqtt.mailbox_soft_limit` (defaults to 200), and
-1. the socket sending to the MQTT client is busy (not sending fast enough due to TCP backpressure).
-
-Note that there can be other messages in the process mailbox (e.g. applications messages sent from the MQTT subscribing client to RabbitMQ or confirmations from another queue type to the MQTT connection process) which are obviously not dropped.
-However, these other messages also contribute to the `mqtt.mailbox_soft_limit`.
-
-Setting `mqtt.mailbox_soft_limit` to 0 disables the overload protection mechanism meaning QoS 0 messages are never dropped intentionally by RabbitMQ.
-Setting `mqtt.mailbox_soft_limit` to a very high value decreases the likelihood of intentionally dropping QoS 0 messages while increasing the risk of causing a cluster wide memory alarm
-(especially if the message payloads are large or if there are many overloaded queues of type `rabbit_mqtt_qos0_queue`).
-
-The `mqtt.mailbox_soft_limit` can be thought of a [queue length limit](./maxlength) (although not precisely because, as mentioned previously, the Erlang process mailbox can contain other messages than MQTT application messages).
-This is why the configuration key `mqtt.mailbox_soft_limit` contains the word `soft`.
-The described overload protection mechanism corresponds roughly to [overflow behaviour](./maxlength#overflow-behaviour) `drop-head` that exists in classic queues and quorum queues.
-
-The following Prometheus metric reported by a given RabbitMQ node shows how many QoS 0 messages were dropped in total across all queues of type `rabbit_mqtt_qos0_queue` during the lifetime of that node:
-```bash
-rabbitmq_global_messages_dead_lettered_maxlen_total{queue_type="rabbit_mqtt_qos0_queue",dead_letter_strategy="disabled"} 0
-```
-
-The [Native MQTT](/blog/2023/03/21/native-mqtt#new-mqtt-qos-0-queue-type) blog post describes the MQTT QoS 0 queue type in more detail.
 
 ## Users and Access {#authentication}
 
@@ -324,6 +411,8 @@ by default.
 ### Authorization and Queue Permissions {#authorization-and-queue-permissions}
 
 RabbitMQ implements MQTT subscriptions by using queues with the queue naming pattern `mqtt-subscription-<MQTT client ID>qos[0|1]` where `<MQTT client ID>` is the MQTT [client identifier](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901059) and `[0|1]` is either `0` for a QoS 0 subscription or `1` for a QoS 1 subscription.
+Subscriptions in the [QoS 0 registry](#qos0-subscriptions) have no queue metadata record,
+but their permissions are checked as if they used a queue with this name.
 
 Because MQTT as a protocol does not have the concept of "queues", users coming from other MQTT brokers might wrongly assume that [Topic Permissions](./access-control#topic-authorisation) are the *only* authorization boundary they need to configure.
 However, in RabbitMQ it's recommended to configure variable substitution in permissions so that MQTT clients can strictly only subscribe to their own session queues. For example, restricting queue read access to `^mqtt-subscription-{username}qos.*` or `^mqtt-subscription-{client_id}qos.*`.
@@ -354,6 +443,27 @@ mqtt.max_session_expiry_interval_seconds = 86400
 
 Set `mqtt.max_connections` to limit concurrent MQTT connections per node.
 The default is `infinity` (no limit).
+
+### Subscription Limits {#subscription-limits}
+
+A topic filter can have at most 32 topic levels by default, and can be at most 255 bytes long.
+With [Sparkplug support](#sparkplug-support) enabled, Sparkplug topic filters can be at most 253 bytes long.
+A topic filter above either limit fails with reason code `0x8F` (Topic Filter invalid) in MQTT 5.0 and `0x80` (Failure) in MQTT 3.1 and 3.1.1.
+The connection stays open.
+
+`mqtt.max_subscriptions_per_session` limits the number of subscriptions of a session. It is not set by default.
+A SUBSCRIBE for another topic filter fails with reason code `0x97` (Quota exceeded) in MQTT 5.0 and `0x80` (Failure) in MQTT 3.1 and 3.1.1.
+The connection stays open.
+
+A SUBSCRIBE or UNSUBSCRIBE packet can contain at most 512 topic filters by default.
+The connection of a client that sends more is closed.
+
+```ini
+mqtt.max_topic_filter_levels = 32
+# not set by default
+mqtt.max_subscriptions_per_session = 1000
+mqtt.max_topic_filters_per_packet = 512
+```
 
 ### TCP Listeners {#tcp-listeners}
 
@@ -513,7 +623,7 @@ is equivalent to the default vhost and username, while
 mqtt-vhost:mqtt-username
 ```
 
-means connecting to the vhost `mqtt-host` with username `mqtt-username`.
+means connecting to the vhost `mqtt-vhost` with username `mqtt-username`.
 
 Specifying the virtual host in the username takes precedence over the port-to-vhost
 mapping specified with the `mqtt_port_to_vhost_mapping` global parameter.
@@ -570,7 +680,7 @@ rabbitmqctl set_global_parameter mqtt_default_vhosts \
 <TabItem value="PowerShell" label="PowerShell">
 ```PowerShell
 rabbitmqctl set_global_parameter mqtt_default_vhosts ^
-    "{""O=client,CN=guest"": ""vhost1"", ""O=client,CN=rabbit"": ""vhost2""}'
+    "{""O=client,CN=guest"": ""vhost1"", ""O=client,CN=rabbit"": ""vhost2""}"
 ```
 </TabItem>
 <TabItem value="HTTP API" label="HTTP API">
@@ -718,10 +828,20 @@ The values for Prometheus label `protocol` are `mqtt310`, `mqtt311`, and `mqtt50
 The values for Prometheus label `queue_type` are `rabbit_classic_queue`, `rabbit_quorum_queue`, and `rabbit_mqtt_qos0_queue` depending on the queue type the MQTT client consumes from.
 (Note that MQTT clients never consume from [streams](./streams) directly although they can publish messages to streams.)
 
+The following metrics, with label `queue_type="rabbit_mqtt_qos0_queue"`, are about the [registry](#qos0-registry):
+
+* `rabbitmq_global_mqtt_qos0_subscriptions`: the number of subscriptions in the registry of the node
+* `rabbitmq_global_mqtt_qos0_relay_messages_received_total`: messages that the relay processes of the node received from other nodes
+* `rabbitmq_global_mqtt_qos0_relay_messages_dropped_total`: messages that overloaded relay processes dropped, with label `reason` set to `fair` or `hard_limit`
+
 ### RabbitMQ Management API
 
 The Management API delivers metrics for MQTT Connections (e.g. network traffic from / to client) and for Classic Queues and Quorum Queues (e.g. how many messages they contain).
 However, Management API metrics that are tied to AMQP 0.9.1 [channels](./channels), e.g message rates, are not available since 3.12.
+
+The `GET /api/connections/{name}/mqtt` endpoint and the page of an MQTT connection in the management UI show the session of that connection,
+including its subscriptions and the number of QoS 0 messages dropped for it.
+This information is read from the connection when it's requested.
 
 ## Performance and Scalability Check List {#scalability}
 
@@ -738,14 +858,27 @@ In fact, metrics delivery via the management API is [deprecated](/blog/2021/08/2
 1. MQTT packets and subscriptions with QoS 0 provide much better performance than QoS 1.
 Unlike AMQP 0.9.1 and AMQP 1.0, MQTT is not designed to maximise throughput: For example, there are no [multi-acks](./confirms#consumer-acks-multiple-parameter).
 Every [PUBLISH](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901100) packet with QoS 1 needs to be acknowledged individually.
+1. When connection rate (connections per second) is critical, such as during a reconnect storm, design applications to use **clean sessions with QoS 0 subscriptions** where possible.
+   Use `CleanSession = 1` in MQTT 3.1 or 3.1.1, or a Session Expiry Interval of `0` (the default) in MQTT 5.0.
+   Only QoS 0 subscriptions in sessions that expire on disconnect qualify for the [QoS 0 registry](#qos0-subscriptions).
+   The registry keeps them in memory and speeds up resubscription by bypassing [Khepri](./metadata-store#khepri) writes for queue metadata and bindings.
+
+   With a clean session, QoS 1 adds less than it seems: the session ends with the connection, so unacknowledged messages are lost when the connection drops.
+   A backend application that needs to know whether a device carried out a command needs timeouts and retries anyway, and then QoS 0 is enough.
+   The retries also cover QoS 0 messages that are dropped under [overload](#overload-protection).
+   Two patterns work well:
+   * [Request and response](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901253): the backend publishes a command with the MQTT 5.0 Response Topic and Correlation Data properties.
+     The device carries out the command and publishes a reply with the same Correlation Data to the response topic.
+     If no reply arrives within a timeout, the backend sends the command again, so commands should be idempotent or carry an ID that lets the device skip duplicates.
+   * Desired and reported state: the backend stores the state it wants, for example `valve: open`, and publishes a short notification.
+     The device applies that state and publishes the state it now has.
+     A periodic check compares the two and notifies the device again if they differ, which also covers notifications sent while the device was disconnected.
 1. Decrease TCP buffer sizes as described in section [TCP Listener Options](#listener-opts).
-
-This substantially reduces [memory usage](./memory-use) in environments with many concurrently connected clients.
-
-1. Less topic levels (in an MQTT topic and MQTT topic filter) perform better than more topic levels.
+   This substantially reduces [memory usage](./memory-use) in environments with many concurrently connected clients.
+1. Fewer topic levels (in an MQTT topic and MQTT topic filter) perform better than more topic levels.
 For example, prefer to structure your topic as `city/name` instead of `continent/country/city/name`, if possible.
-Each topic level in a topic filter currently creates its own entry in the database used by RabbitMQ.
-Therefore, creating and deleting many subscriptions will be faster when there are fewer topic levels.
+Each topic level of a topic filter can create its own entry in the routing tables of every node.
+Therefore, subscriptions with fewer topic levels use less memory, and are created and deleted faster.
 Also, routing messages with fewer topic levels is faster.
 1. When connecting many clients, increase the maximum number of Erlang processes (e.g. `RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS="+P 10000000`)
 and the maximum number of open ports (e.g. `ERL_MAX_PORTS=10000000`).
@@ -790,7 +923,7 @@ The RabbitMQ MQTT plugin has currently the following limitations.
 
 [QoS 2: Exactly once delivery](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901237) is unsupported.
 
-If an MQTT 3.0 or 3.1.1 client publishes a message with QoS 2, RabbitMQ will downgrade the QoS level to 1.
+If an MQTT 3.1 or 3.1.1 client publishes a message with QoS 2, RabbitMQ will downgrade the QoS level to 1.
 If an MQTT 5.0 client publishes a message with QoS 2, RabbitMQ will disconnect the client with reason code `155: QoS not supported`.
 
 ### Re-authentication
@@ -815,58 +948,5 @@ For example when the same MQTT client creates a QoS 0 subscription for topic fil
 As described in [Retained Messages and Stores](#retained), retained messages are stored and queried only node local.
 Furthermore, if the topic filter contains wildcards (the multi-level wildcard character “#” or the single-level wildcard character “+”), no retained messages are sent.
 
-### Delayed and Retained Will Mesage
+### Delayed and Retained Will Message
 A [Will Message](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901040) that is both [delayed](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901062) and [retained](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901042) is not retained.
-
-## Disabling the Plugin {#disabling-plugin}
-
-Before the plugin is disabled on a node, or a node removed from the cluster, it must be decommissioned using [`rabbitmqctl`](./cli):
-
-```bash
-rabbitmqctl decommission_mqtt_node <node>;
-```
-
-## Retained Messages and Stores {#retained}
-
-The plugin supports retained messages. Message store implementation is pluggable
-and the plugin ships with two implementation out of the box:
-
- * ETS-based (in memory), implemented in the <code>rabbit_mqtt_retained_msg_store_ets</code> module
- * DETS-based (on disk), implemented in the <code>rabbit_mqtt_retained_msg_store_dets</code>
-
-Both implementations have limitations and trade-offs.
-With the first one, maximum number of messages that can be retained is limited by RAM.
-With the second one, there is a limit of 2 GB per vhost. Both are node-local
-(messages retained on one broker node are not replicated to other nodes in the cluster).
-
-To configure the store, use <code>rabbitmq_mqtt.retained_message_store</code> configuration key:
-
-```ini
-mqtt.allow_anonymous                     = true
-mqtt.vhost                               = /
-mqtt.exchange                            = amq.topic
-mqtt.max_session_expiry_interval_seconds = 1800
-mqtt.prefetch                            = 10
-
-## use DETS (disk-based) store for retained messages
-mqtt.retained_message_store = rabbit_mqtt_retained_msg_store_dets
-## only used by DETS store
-mqtt.retained_message_store_dets_sync_interval = 2000
-
-mqtt.listeners.ssl = none
-mqtt.listeners.tcp.default = 1883
-```
-
-The value must be a module that implements the store:
-
- * <code>rabbit_mqtt_retained_msg_store_ets</code> for RAM-based
- * <code>rabbit_mqtt_retained_msg_store_dets</code> for disk-based
-
-These implementations are suitable for development but sometimes won't be for production needs.
-MQTT 3.1 specification does not define consistency or replication requirements for retained
-message stores, therefore RabbitMQ allows for custom ones to meet the consistency and
-availability needs of a particular environment. For example, stores based on [Riak](http://basho.com/riak/)
-and [Cassandra](http://cassandra.apache.org/) would be suitable for most production environments as
-those data stores provide [tunable consistency](https://github.com/basho/basho_docs/blob/master/content/riak/kv/2.2.3/using/reference/strong-consistency.md).
-
-Message stores must implement the <code>rabbit_mqtt_retained_msg_store</code> behaviour.
