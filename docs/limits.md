@@ -74,11 +74,14 @@ Some protocols supported by RabbitMQ have their own specific limits.
 
 #### MQTT {#mqtt}
 
-[MQTT](./mqtt) connections have a session expiry interval limit:
+[MQTT](./mqtt) connections have the following limits:
 
 | [`rabbitmq.conf` Setting](./configure) | Type | Description | Default |
 |---------|------|-------------|---------|
 | `mqtt.max_session_expiry_interval_seconds` | integer (seconds) | Maximum [session expiry interval](./mqtt#queue-properties-and-arguments) that MQTT clients can request | 86400 (1 day) |
+| `mqtt.max_subscriptions_per_session` | integer | Maximum number of [subscriptions](./mqtt#subscription-limits) of an MQTT session | unlimited |
+| `mqtt.max_topic_filter_levels` | integer | Maximum number of topic levels of a topic filter in a SUBSCRIBE packet | 32 |
+| `mqtt.max_topic_filters_per_packet` | integer | Maximum number of topic filters in a SUBSCRIBE or UNSUBSCRIBE packet | 512 |
 
 
 ### Per Channel Limits {#per-channel}
@@ -228,6 +231,7 @@ A filter expression that exceeds a limit is not applied, and it is left out of t
 |-------|-------|
 | Message Expiry Interval. Larger values are lowered to the limit | 10 years (315,360,000 seconds) |
 | Maximum [QoS](./mqtt#qos-2) | 1 |
+| Length of a [topic filter](./mqtt#subscription-limits). Sparkplug topic filters with `mqtt.sparkplug = true` can be at most 253 bytes long | 255 bytes |
 
 ### STOMP {#hardcoded-stomp}
 
