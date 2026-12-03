@@ -1042,6 +1042,34 @@ configuration file, as above. Example:
 This example gives full access to objects called "test1" to "user1",
 and access to "test2" to everyone but "user1".
 
+#### Queries That Exclude Users {#exclusion-queries}
+
+A `'not'` query can be used to deny access to the members of a group:
+
+```erlang
+{vhost_access_query, {'not', {in_group, "cn=contractors,ou=groups,dc=example,dc=com"}}}
+```
+
+This grants access to everyone who is not a member of the `contractors` group.
+That includes users who are not members of any group.
+
+To avoid this, also require membership in another group:
+
+```erlang
+{vhost_access_query,
+ {'and',
+  [{in_group, "cn=staff,ou=groups,dc=example,dc=com"},
+   {'not', {in_group, "cn=contractors,ou=groups,dc=example,dc=com"}}]}}
+```
+
+This grants access to the members of the `staff` group who are not
+members of the `contractors` group.
+
+The same applies to [tag queries](#authorisation-tag-query) and to resource and topic access queries.
+
+As a security best practice, avoid using client-provided values such as `${username}`
+in queries that exclude users.
+
 ### Equals Query {#equals-query}
 
 ```erlang
