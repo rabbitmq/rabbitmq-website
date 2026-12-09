@@ -27,7 +27,7 @@ export default function SupportTimeline({rows, now}) {
   const futureYear = Math.max(
     2032,
     new Date(now).getUTCFullYear(),
-    ...rows.map((row) => row.endOfCommercialSupportDate.getUTCFullYear())
+    ...rows.filter((row) => row.endOfCommercialSupportDate).map((row) => row.endOfCommercialSupportDate.getUTCFullYear())
   ) + 1;
   const start = Date.UTC(firstYear, 0, 1);
   const end = Date.UTC(futureYear, 0, 1);
@@ -54,17 +54,26 @@ export default function SupportTimeline({rows, now}) {
               const isFuture = row.isPlanned;
               const releaseStatus = styles[row.supportPhase];
               // Support dates in the table include the final day of support.
-              const enterpriseEnd = row.endOfCommercialSupportDate.getTime() + DAY;
+              // Planned releases without announced support dates get a single
+              // bar spanning the rest of the chart.
+              const hasSupportDates = row.endOfCommercialSupportDate !== undefined;
+              const enterpriseEnd = hasSupportDates ? row.endOfCommercialSupportDate.getTime() + DAY : end;
               const ossEnd = row.endOfCommunitySupportDate
                 ? row.endOfCommunitySupportDate.getTime() + DAY
                 : enterpriseEnd;
-              const description = `${row.release}: ${isFuture ? 'planned release' : 'released'} ${row.releaseDate}; community support until ${row.endOfCommunitySupport}; commercial support until ${row.endOfCommercialSupport}; supported with Broadcom Software Extended Support afterwards.`;
+              const description = hasSupportDates
+                ? `${row.release}: ${isFuture ? 'planned release' : 'released'} ${row.releaseDate}; community support until ${row.endOfCommunitySupport}; commercial support until ${row.endOfCommercialSupport}; supported with Broadcom Software Extended Support afterwards.`
+                : `${row.release}: planned release ${row.releaseDate}; support dates to be announced.`;
 
               return (
                 <div key={row.release} className={styles.release} role="img" aria-label={description}>
                   <span className={`${styles.releaseLabel} ${releaseStatus}`}>{row.release}.x</span>
-                  <span className={`${styles.bar} ${styles.enterprise}`} style={period(row.releaseDateValue, enterpriseEnd)} />
-                  <span className={`${styles.bar} ${styles.expert}`} style={period(enterpriseEnd, end)} />
+                  {hasSupportDates && (
+                    <>
+                      <span className={`${styles.bar} ${styles.enterprise}`} style={period(row.releaseDateValue, enterpriseEnd)} />
+                      <span className={`${styles.bar} ${styles.expert}`} style={period(enterpriseEnd, end)} />
+                    </>
+                  )}
                   <span className={`${styles.bar} ${isFuture ? styles.future : styles.ossBar}`} style={period(row.releaseDateValue, ossEnd)} />
                 </div>
               );

@@ -66,8 +66,6 @@ const config = {
       {
         version: '5.0',
         release_month: '2027-04',
-        end_of_community_support: '2028-05-31',
-        end_of_support: '2031-04-30',
       },
     ],
     releaseBranches: {
