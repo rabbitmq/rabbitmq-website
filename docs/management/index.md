@@ -365,7 +365,7 @@ pair) in the browser's `localStorage` as a Base64-encoded string. Anyone who can
 read `localStorage`—for example via browser developer tools or an XSS vulnerability—can
 therefore recover the plaintext username and password.
 
-When `management.credentials_encryption_secret` is set, the server returns a bearer
+When `management.credential_encryption_secret` is set, the server returns a bearer
 token upon a successful login whose value is an encrypted form of the
 `username:password` pair. The management UI stores that token in `localStorage`,
 just as it previously stored the Base64-encoded `username:password`, and uses it
@@ -390,7 +390,7 @@ a different secret.
 To enable HTTP Basic credential encryption, set the secret to any string value:
 
 ```ini
-management.credentials_encryption_secret = change-me-to-a-long-random-string
+management.credential_encryption_secret = change-me-to-a-long-random-string
 ```
 
 To avoid storing the secret in plaintext, use RabbitMQ's
@@ -399,7 +399,7 @@ Encrypt the value with `rabbitmqctl encrypt_conf_value` and use the resulting
 `encrypted:` prefix in the configuration file:
 
 ```ini
-management.credentials_encryption_secret = encrypted:<ciphertext produced by rabbitmqctl encrypt_conf_value>
+management.credential_encryption_secret = encrypted:<ciphertext produced by rabbitmqctl encrypt_conf_value>
 ```
 
 ## Authenticating with OAuth 2 {#oauth2-authentication}
