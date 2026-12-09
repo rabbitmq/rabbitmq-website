@@ -25,15 +25,20 @@ function formatDate(date, isReleaseDate) {
 function getTimelineRow({release, releaseDateValue, endOfCommunitySupportDate, endOfCommercialSupportDate, isPlanned = false}, now) {
   const isCommunitySupported = !isPlanned && (endOfCommunitySupportDate === undefined || endOfCommunitySupportDate.getTime() + DAY > now);
   const isCommercialSupported = !isPlanned && endOfCommercialSupportDate.getTime() + DAY > now;
+  const TBA = 'To be announced';
   const supportPhase = isPlanned ? 'future' : isCommunitySupported ? 'oss' : isCommercialSupported ? 'enterprise' : 'expert';
 
   return {
     release,
     releaseDate: `${formatDate(releaseDateValue, true)}${isPlanned ? ' (Future)' : ''}`,
-    endOfCommunitySupport: endOfCommunitySupportDate === undefined
-      ? 'Next Release'
-      : formatDate(endOfCommunitySupportDate, false),
-    endOfCommercialSupport: formatDate(endOfCommercialSupportDate, false),
+    endOfCommunitySupport: isPlanned && endOfCommunitySupportDate === undefined
+      ? TBA
+      : endOfCommunitySupportDate === undefined
+        ? 'Next Release'
+        : formatDate(endOfCommunitySupportDate, false),
+    endOfCommercialSupport: endOfCommercialSupportDate === undefined
+      ? TBA
+      : formatDate(endOfCommercialSupportDate, false),
     isCommunitySupported,
     isCommercialSupported,
     supportPhase,
@@ -88,8 +93,13 @@ function getTimelineRows(releaseBranches, plannedReleases, now) {
       release: release.version,
       // A planned month does not specify a release day; plot its first day.
       releaseDateValue: new Date(`${release.release_month}-01`),
-      endOfCommunitySupportDate: new Date(release.end_of_community_support),
-      endOfCommercialSupportDate: new Date(release.end_of_support),
+      // Support dates are optional until they are announced.
+      endOfCommunitySupportDate: release.end_of_community_support
+        ? new Date(release.end_of_community_support)
+        : undefined,
+      endOfCommercialSupportDate: release.end_of_support
+        ? new Date(release.end_of_support)
+        : undefined,
       isPlanned: true,
     }, now));
   }
