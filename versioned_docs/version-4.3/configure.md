@@ -1696,7 +1696,7 @@ Those keys are:
  * `cluster_formation.consul.ssl_options.password`
  * `cluster_formation.etcd.password`
  * `cluster_formation.etcd.ssl_options.password`
- * `default_password`
+ * `default_pass`
  * `default_user.$username.password`
  * `definitions.https.url`
  * `definitions.tls.password`
@@ -1776,7 +1776,7 @@ this value must be specified like so in `rabbitmq.conf`:
 default_user     = guest
 # An equivalent of {encrypted, <<"P1Vbf81vsU3QogIxSDlllHcsj+23Wy9vp9/Eyl14NRROqHjJRKdwsShyWqMSESMF">>}
 # in advanced.config
-default_password = encrypted:P1Vbf81vsU3QogIxSDlllHcsj+23Wy9vp9/Eyl14NRROqHjJRKdwsShyWqMSESMF
+default_pass     = encrypted:P1Vbf81vsU3QogIxSDlllHcsj+23Wy9vp9/Eyl14NRROqHjJRKdwsShyWqMSESMF
 ```
 
 
