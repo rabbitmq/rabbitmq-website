@@ -76,7 +76,7 @@ A conversion from AMQP to AMQP 0.9.1 takes place if the message is consumed with
 | header                 | priority             | ubyte                     |                      | properties                 | priority                       | ubyte           |                                                                                     |
 | header                 | ttl                  | milliseconds (uint)       |                      | properties                 | expiration                     | shortstr        | milliseconds converted to string value                                              |
 | properties             | message_id           | utf8                      | `shortstr`           | properties                 | message_id                     | shortstr        |                                                                                     |
-| properties             | message_id           | utf8                      |  > 256 bytes         | properties                 | headers, Key: x-message-id     | longstr         |                                                                                     |
+| properties             | message_id           | utf8                      |  > 255 bytes         | properties                 | headers, Key: x-message-id     | longstr         |                                                                                     |
 | properties             | message_id           | uuid (16 byte binary)     |                      | properties                 | message_id                     | shortstr        | converted to text e.g. "_urn:uuid:550e8400-e29b-41d4-a716-446655440000_" |
 | properties             | message_id           | ulong                     |                      | properties                 | message_id                     | shortstr        | converted to text                                                              |
 | properties             | message_id           | binary                    |                      | properties                 | headers, Key: x-message-id     | binary          |                                                                                     |
@@ -85,7 +85,7 @@ A conversion from AMQP to AMQP 0.9.1 takes place if the message is consumed with
 | properties             | subject              | utf8                      |                      |                            |                                |                 |                                                                                     |
 | properties             | reply_to             | address                   | `shortstr`           | properties                 | reply_to                       | shortstr        | Example: [RabbitMQ AMQP 1.0 address](./amqp#address-v2) `/queues/my-queue` is converted to `my-queue` |
 | properties             | correlation_id       | utf8                      | `shortstr`           | properties                 | correlation_id                 | shortstr        |                                                                                     |
-| properties             | correlation_id       | utf8                      |  > 256 bytes         | properties                 | headers, Key: x-correlation-id | longstr         |                                                                                     |
+| properties             | correlation_id       | utf8                      |  > 255 bytes         | properties                 | headers, Key: x-correlation-id | longstr         |                                                                                     |
 | properties             | correlation_id       | uuid (16 byte binary)     |                      | properties                 | correlation_id                 | shortstr        | converted to text representation, eg. "urn:uuid:550e8400-e29b-41d4-a716-446655440000" |
 | properties             | correlation_id       | ulong                     |                      | properties                 | correlation_id                 | shortstr        | Converted to text representation of number                                            |
 | properties             | correlation_id       | binary                    |                      | properties                 | headers, Key: x-correlation-id | binary          |                                                                                     |
@@ -100,7 +100,7 @@ A conversion from AMQP to AMQP 0.9.1 takes place if the message is consumed with
 | message annotations    | \* (symbol - x-cc\*) |                           | Key: x-cc            | properties                 | headers, Key: "CC"             | longstr         |                                                      |
 | message annotations    | \* (symbol - x-\*)   | \* (see type conversions) | Key: `shortstr` & x-* | properties                | headers                        | \*              | Typically this means x- headers                                                     |
 | data                   |                      | data                      | single data section  | payload                    |                                | binary          | plain binary extracted from data section                                               |
-| data (multiple)        | \*                   | \*                        | multiple data sections | payload                  |                                | AMQP 1.0 encoded binary          | properties.type will be set to "amqp-1.0"                                           |
+| data (multiple)        | \*                   | \*                        | multiple data sections | payload                  |                                | binary          | contents of all data sections concatenated                                             |
 | amqp.value             | \*                   | \*                        |                      | payload                    |                                | AMQP 1.0 encoded binary          | properties.type will be set to "amqp-1.0"                                           |
 | amqp.sequence          | \*                   | \*                        |                      | payload                    |                                | AMQP 1.0 encoded binary          | properties.type will be set to "amqp-1.0"                                           |
 
@@ -110,7 +110,7 @@ A conversion from AMQP to AMQP 0.9.1 takes place if the message is consumed with
 | AMQP 1.0 type | Condition           | AMQP 0.9.1 type      | Comment                                             |
 | ------------- | ------------------- | -------------------- | --------------------------------------------------- |
 | utf8 (string) |                     | longstr              | RabbitMQ does not support shortstr header values so all utf8 inputs are converted to longstr unless it is a field in the basic properties |
-| binary        |                     | binary               |                                                     |
+| binary        |                     | longstr              |                                                     |
 | long          |                     | long                 |                                                     |
 | ulong         |                     | long                 | risk of overflow                                    |
 | ubyte         |                     | unsignedbyte         |                                                     |
@@ -158,7 +158,7 @@ A conversion from AMQP to AMQP 0.9.1 takes place if the message is consumed with
 
 | AMQP 0.9.1 type | Condition                            | AMQP 1.0 type | Comment                                    |
 | --------------- | ------------------------------------ | ------------- | ------------------------------------------ |
-| longstr         | `shortstr`                           | utf8          | Performance / accuracy trade-off |
+| longstr         | valid UTF-8, no `NUL`, at most 4096 bytes | utf8          | Performance / accuracy trade-off |
 | longstr         |                                      | binary        |                                            |
 | long            |                                      | long          |                                            |
 | ubyte           |                                      | ubyte         |                                            |
