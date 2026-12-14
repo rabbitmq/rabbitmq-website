@@ -146,6 +146,22 @@ here, [get in touch](/contact)!
       </ul>
     </td>
   </tr>
+
+  <tr>
+    <th>rabbitmq_headers_regex_exchange</th>
+  </tr>
+  <tr>
+    <td>
+      Adds an `x-headers-regex` exchange type. It routes like the headers
+      exchange, except that string binding values are regular expressions that
+      message header values must match. Requires RabbitMQ 4.4.x.
+      <ul>
+        <li><a href="https://github.com/Eshley2/rabbitmq-headers-regex-exchange/releases">Releases</a></li>
+        <li>Author: <b>Eshley2</b></li>
+        <li>GitHub: <a href="https://github.com/Eshley2/rabbitmq-headers-regex-exchange">Eshley2/rabbitmq-headers-regex-exchange</a></li>
+      </ul>
+    </td>
+  </tr>
 </table>
 
 
