@@ -78,6 +78,7 @@ const config = {
         },
         '4.4': {
           releases: [
+            {version: '4.4.2', release_date: "2026-12-07", },
             {version: '4.4.1', release_date: "2026-11-16", },
             {version: '4.4.0', release_date: "2026-10-20", },
           ],
@@ -86,6 +87,7 @@ const config = {
         },
         '4.3': {
           releases: [
+            {version: '4.3.9', release_date: "2026-12-07", },
             {version: '4.3.8', release_date: "2026-11-16", },
             {version: '4.3.7', release_date: "2026-10-20", },
             {version: '4.3.6', release_date: "2026-09-16", },
