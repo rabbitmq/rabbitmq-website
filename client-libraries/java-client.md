@@ -56,115 +56,32 @@ library.
 
 ### Latest Version
 
-The current release of the RabbitMQ Java client is `5.36.0`.
+The latest release of the RabbitMQ Java client and its release notes are available on
+[GitHub](https://github.com/rabbitmq/rabbitmq-java-client/releases/latest).
 
 ### Adding Library Dependency
 
 The recommended way to get started using the RabbitMQ Java client
 in your project is with a dependency management system.
 
-If you're using Maven, add this dependency to the POM file of your project:
+The library is published to Maven Central as `com.rabbitmq:amqp-client`.
+See the [client repository](https://github.com/rabbitmq/rabbitmq-java-client#dependency-maven-artifact)
+for Maven and Gradle declarations that reference the latest version.
 
-```xml
-<dependency>
-  <groupId>com.rabbitmq</groupId>
-  <artifactId>amqp-client</artifactId>
-  <version>5.36.0</version>
-</dependency>
-```
+## Download the Library and Documentation
 
-If using Gradle:
-
-```groovy
-dependencies {
-  implementation 'com.rabbitmq:amqp-client:5.36.0'
-}
-```
-
-We attempt to upload new versions of the Java client on the day
-of release; however the Maven servers are sometimes unavailable,
-so there may be a delay of a few days between a new release and
-its appearance in the central Maven repository. Please be patient.
-
-## Download the library and Documentation
-
-The client and its API reference documentation can be downloaded directly.
-
-### The Library
-
-The library is available in compiled form, and as
-source.
-
-<table>
-  <thead>
-    <tr>
-      <th>Description</th>
-      <th>Download</th>
-      <th>Signature</th>
-    </tr>
-  </thead>
-  <tbody>
-  <tr>
-    <td>Binary, compiled for JDK 8 (Android 7.0) or newer</td>
-    <td>
-      <a href="https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/5.36.0/amqp-client-5.36.0.jar">amqp-client-5.36.0.jar</a>
-    </td>
-    <td>
-      <a href="https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/5.36.0/amqp-client-5.36.0.jar.asc">Signature file</a>
-    </td>
-  </tr>
-
-  <tr>
-    <td>Source code</td>
-    <td>
-      <a href="https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/5.36.0/amqp-client-5.36.0-sources.jar">amqp-client-5.36.0-sources.jar</a>
-    </td>
-    <td>
-      <a href="https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/5.36.0/amqp-client-5.36.0-sources.jar.asc">Signature file</a>
-    </td>
-  </tr>
-  </tbody>
-</table>
-
+The library, its source code, its Javadoc, and their signature files can be downloaded from
+[Maven Central](https://central.sonatype.com/artifact/com.rabbitmq/amqp-client).
+[The archive](https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/) contains all released versions.
 
 See the [Signatures guide](/docs/signatures) for details on how to verify package signatures, and the
-[Java client build guide](./build-java-client) for instructions on compiling from source-code.
+[Java client build guide](./build-java-client) for instructions on compiling from source code.
 
 ### The Documentation
 
 Please refer to the [API guide](/client-libraries/java-api-guide).
-
-The Javadoc documentation is <a href="https://rabbitmq.github.io/rabbitmq-java-client/api/current/">browsable on-line</a>, or you can
-download it for off-line use:
-
-<table>
-  <thead>
-    <tr>
-      <th>Description</th>
-      <th>Download</th>
-      <th>Signature</th>
-    </tr>
-  </thead>
-  <tbody>
-  <tr>
-    <td> A JAR file containing generated Javadoc documentation </td>
-    <td>
-      <a href="https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/5.36.0/amqp-client-5.36.0-javadoc.jar">amqp-client-5.36.0-javadoc.jar</a>
-    </td>
-    <td>
-      <a href="https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/5.36.0/amqp-client-5.36.0-javadoc.jar.asc">Signature file</a>
-    </td>
-  </tr>
-  </tbody>
-</table>
-
+The [Javadoc](https://rabbitmq.github.io/rabbitmq-java-client/api/current/) is browsable online.
 [Javadoc for the latest 4.x series release](https://rabbitmq.github.io/rabbitmq-java-client/api/4.x.x/) is available as well.
-
-
-### Other Versions
-
-Consult [the archive](https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/) if you want to download a version of the RabbitMQ
-Java Client library or documentation other than the above.
 
 
 ## OSGi Ready

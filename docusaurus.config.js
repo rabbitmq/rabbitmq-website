@@ -213,7 +213,6 @@ const config = {
       },
 
       // Client releases.
-      java: '5.36.0',
       dotnet: '7.0.0',
     },
   },

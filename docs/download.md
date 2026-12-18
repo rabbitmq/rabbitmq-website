@@ -23,9 +23,6 @@ import {
   RabbitMQServerVersion,
   RabbitMQServerPackageURL,
 } from '@site/src/components/RabbitMQServer';
-import {
-  JavaClientVersion
-} from '@site/src/components/JavaClient';
 
 # Installing RabbitMQ
 
@@ -128,8 +125,8 @@ Other guides related to Kubernetes:
 
 ### Java Client
 
- * On Maven Central: [RabbitMQ Java client](http://search.maven.org/#search%7Cgav%7C1%7Cg%3A%22com.rabbitmq%22%20AND%20a%3A%22amqp-client%22)
- * Quick download: <a href={`https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/${JavaClientVersion()}/amqp-client-${JavaClientVersion()}.jar`}>Maven.org</a>
+ * On Maven Central: [RabbitMQ Java client](https://central.sonatype.com/artifact/com.rabbitmq/amqp-client)
+ * [Latest release](https://github.com/rabbitmq/rabbitmq-java-client/releases/latest) (release notes)
  * [API guide](/client-libraries/java-api-guide)
  * [API reference](https://rabbitmq.github.io/rabbitmq-java-client/api/current/) (JavaDoc)
  * [License and other information](/client-libraries/java-client)
