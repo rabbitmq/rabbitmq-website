@@ -584,6 +584,27 @@ curl -sL -u guest:guest -H "Accept: application/json" http://127.0.0.1:15672/api
 </TabItem>
 </Tabs>
 
+### GET /api/connections/\{_name_\}/mqtt
+
+The session and the subscriptions of an [MQTT](./mqtt) connection, read from the connection when requested:
+Clean Start, Session Expiry Interval, the User Property and the Will Message of the CONNECT packet,
+the Receive Maximum, Maximum Packet Size and Topic Alias Maximum of the client, the queues of the session,
+the QoS 1 PUBLISH packets waiting for a PUBACK in each direction, the QoS 0 messages dropped since the connection was established,
+the topic aliases in use, and the subscriptions with their topic filter, subscription options and Subscription Identifier.
+
+Responds with `400 Bad Request` for connections that don't use MQTT.
+
+#### Examples
+
+<Tabs groupId="examples">
+<TabItem value="curl" label="curl" default>
+```bash
+# the connection name must be percent-encoded
+curl -sL -u guest:guest -H "Accept: application/json" http://127.0.0.1:15672/api/connections/127.0.0.1%3A52066%20-%3E%20127.0.0.1%3A1883/mqtt | jq
+```
+</TabItem>
+</Tabs>
+
 ### GET /api/channels
 
 A list of all open channels.
