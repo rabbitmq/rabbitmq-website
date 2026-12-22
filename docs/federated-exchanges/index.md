@@ -48,8 +48,9 @@ connectivity failures.
 A federated exchange links to other exchanges. Conceptually, messages
 published to the upstream exchanges are copied to the federated
 exchange, as though they were published directly to the federated exchange.
-The upstream exchanges do not need to be reconfigured. They are assumed
-to be located on a separate node or in a separate cluster.
+The upstream exchanges do not need to be reconfigured, but the federation plugin
+must be enabled on [both the upstream and the downstream](./federation#getting-started).
+The upstream exchanges are assumed to be located on a separate node or in a separate cluster.
 
 An upstream definition is a URI with certain recognised query parameters that
 control link connection parameters. Upstreams can be managed using [CLI tools](./cli)
