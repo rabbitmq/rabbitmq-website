@@ -123,7 +123,8 @@ If [management UI](./management) is used, it is recommended that
 rabbitmq-plugins enable rabbitmq_federation_management
 ```
 
-When using a federation in a cluster, all the nodes of the
+The federation plugin must be enabled on both the upstream and the downstream
+side of a link. When using federation in a cluster, all the nodes of the
 cluster should have the federation plugin enabled.
 
 Information about federation upstreams is stored in the RabbitMQ
