@@ -330,3 +330,4 @@ Miscellaneous projects:
  * [Delphi/Free Pascal RabbitMQ Client](http://www.habarisoft.com/habari_rabbitmq.html)
  * [amqpcat](https://github.com/cloudamqp/amqpcat): a netcat-like CLI tool for producing and consuming AMQP 0-9-1 messages
  * [XMPP adaptor](https://github.com/ericliang/rabbitmq-xmpp)
+ * [WhatsApp gateway for RabbitMQ](https://arabybot.com/integrations/rabbitmq?lang=en): consumes a queue and sends each message on WhatsApp ([source](https://github.com/arabybot/rabbitmq-whatsapp))
