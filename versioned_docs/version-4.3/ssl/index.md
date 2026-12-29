@@ -1122,10 +1122,11 @@ to worry about manually cleaning up after ourselves
 using System;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 
-using RabbitMQ.client;
+using RabbitMQ.Client;
 
-namespace RabbitMQ.client.Examples
+namespace RabbitMQ.Client.Examples
 {
   public class TestSSL
   {
