@@ -129,7 +129,7 @@ reside for at most 60 seconds:
 ```java
 Map<String, Object> args = new HashMap<String, Object>();
 args.put("x-message-ttl", 60000);
-channel.queueDeclare("myqueue", false, false, false, args);
+channel.queueDeclare("myqueue", true, false, false, args);
 ```
 
 The same example in C#:
@@ -322,5 +322,5 @@ it has been unused for 30 minutes.
 ```java
 Map<String, Object> args = new HashMap<String, Object>();
 args.put("x-expires", 1800000);
-channel.queueDeclare("myqueue", false, false, false, args);
+channel.queueDeclare("myqueue", true, false, false, args);
 ```
