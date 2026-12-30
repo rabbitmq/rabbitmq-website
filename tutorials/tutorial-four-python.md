@@ -221,7 +221,7 @@ print(' [*] Waiting for logs. To exit press CTRL+C')
 
 
 def callback(ch, method, properties, body):
-    print(f" [x] {method.routing_key}:{body}")
+    print(f" [x] {method.routing_key}:{body.decode()}")
 
 
 channel.basic_consume(
@@ -254,7 +254,7 @@ And, for example, to emit an `error` log message just type:
 
 ```bash
 python emit_log_direct.py error "Run. Run. Or it will explode."
-# => [x] Sent 'error':'Run. Run. Or it will explode.'
+# => [x] Sent error:Run. Run. Or it will explode.
 ```
 
 Move on to [tutorial 5](./tutorial-five-python) to find out how to listen
