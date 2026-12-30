@@ -569,7 +569,7 @@ connection.management().queue()
 Channel ch = ...;
 Map<String, Object> arguments = new HashMap<String, Object>();
 arguments.put("x-single-active-consumer", true);
-ch.queueDeclare("my-queue", false, false, false, arguments);
+ch.queueDeclare("my-queue", true, false, false, arguments);
 ```
 
 </TabItem>
