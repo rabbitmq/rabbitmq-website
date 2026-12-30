@@ -1139,15 +1139,24 @@ namespace RabbitMQ.Client.Examples
       cf.Ssl.CertPath = "/path/to/client_key.p12";
       cf.Ssl.CertPassphrase = "MySecretPassword";
 
-      using (IConnection conn = await cf.CreateConnectionAsync())
+      await using (IConnection conn = await cf.CreateConnectionAsync())
       {
-        using (IChannel ch = await conn.CreateChannelAsync())
+        await using (IChannel ch = await conn.CreateChannelAsync())
         {
           Console.WriteLine("Successfully connected and opened a channel");
-          await ch.QueueDeclareAsync("rabbitmq-dotnet-test", false, false, false, null);
-          Console.WriteLine("Successfully declared a queue");
-          await ch.QueueDeleteAsync("rabbitmq-dotnet-test");
-          Console.WriteLine("Successfully deleted the queue");
+          // non-durable, exclusive, auto-delete queue
+          await ch.QueueDeclareAsync("rabbitmq-dotnet-test", false, true, true, null);
+          await ch.BasicPublishAsync("", "rabbitmq-dotnet-test", Encoding.UTF8.GetBytes("Hello, World"));
+
+          BasicGetResult? result = await ch.BasicGetAsync("rabbitmq-dotnet-test", true);
+          if (result is null)
+          {
+            Console.WriteLine("No message retrieved");
+          }
+          else
+          {
+            Console.WriteLine("Received: " + Encoding.UTF8.GetString(result.Body.Span));
+          }
         }
       }
       return 0;
@@ -1178,7 +1187,7 @@ On the .NET platform, [RemoteCertificateValidationCallback](http://msdn.microsof
 controls TLS verification behavior.
 
 
-In RabbitMQ .NET client, `RabbitMQ.client.SslOption.CertificatevalidationCallback`
+In RabbitMQ .NET client, `RabbitMQ.Client.SslOption.CertificateValidationCallback`
 can be used to provide a [RemoteCertificateValidationCallback](http://msdn.microsoft.com/en-us/library/system.net.security.remotecertificatevalidationcallback(v=vs.110).aspx)
 delegate. The delegate will be used to verify peer (RabbitMQ node) identity using whatever logic fits
 the applications.
@@ -1189,11 +1198,11 @@ property to determine if the remote server certificate is
 valid.
 
 The `System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch`
-flag in `RabbitMQ.client.SslOption.AcceptablePolicyErrors`
+flag in `RabbitMQ.Client.SslOption.AcceptablePolicyErrors`
 can be used to disable peer verification (not recommended in production environments!).
 
 
-`RabbitMQ.client.SslOption.CertificateSelectionCallback`
+`RabbitMQ.Client.SslOption.CertificateSelectionCallback`
 can be used to provide
 a [LocalCertificateSelectionCallback](http://msdn.microsoft.com/en-us/library/system.net.security.localcertificateselectioncallback(v=vs.110).aspx)
 that will select the local certificate used for peer verification.

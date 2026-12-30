@@ -82,7 +82,7 @@ IConsumer consumer = await connection.ConsumerBuilder()
     .InitialCredits(1)
     .MessageHandler((ctx, message) =>
     {
-        string body = Encoding.UTF8.GetString(message.Body()!);
+        string body = message.BodyAsString();
         Console.WriteLine($" [x] Received '{body}'");
         try
         {
@@ -105,10 +105,10 @@ Round-robin dispatching
 Run two workers and publish tasks from a third terminal (from `dotnet-amqp`):
 
 ```bash
-dotnet run --project Worker/Worker.csproj
-dotnet run --project Worker/Worker.csproj
-dotnet run --project NewTask/NewTask.csproj "First message."
-dotnet run --project NewTask/NewTask.csproj "Second message.."
+dotnet run -f net8.0 --project Worker/Worker.csproj
+dotnet run -f net8.0 --project Worker/Worker.csproj
+dotnet run -f net8.0 --project NewTask/NewTask.csproj "First message."
+dotnet run -f net8.0 --project NewTask/NewTask.csproj "Second message.."
 ```
 
 By default, RabbitMQ sends each message to the next consumer in sequence (round-robin).
@@ -128,6 +128,6 @@ Use **`InitialCredits(1)`** on the consumer builder so only one un-settled messa
 Putting it all together
 -----------------------
 
-See [`NewTask/Program.cs`](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/NewTask/Program.cs) and [`Worker/Program.cs`](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/Worker/Program.cs) for the full sources (once merged upstream).
+See [`NewTask/Program.cs`](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/NewTask/Program.cs) and [`Worker/Program.cs`](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/Worker/Program.cs) for the full sources.
 
 Now we can move on to [tutorial 3](./tutorial-three-dotnet-amqp10) and learn how to deliver the same message to many consumers.

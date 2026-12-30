@@ -46,8 +46,8 @@ Topic binding rules:
 ### Running
 
 ```bash
-dotnet run --project ReceiveLogsTopic/ReceiveLogsTopic.csproj "kern.*"
-dotnet run --project EmitLogTopic/EmitLogTopic.csproj kern.critical "A critical kernel error"
+dotnet run -f net8.0 --project ReceiveLogsTopic/ReceiveLogsTopic.csproj "kern.*"
+dotnet run -f net8.0 --project EmitLogTopic/EmitLogTopic.csproj kern.critical "A critical kernel error"
 ```
 
 ### Source

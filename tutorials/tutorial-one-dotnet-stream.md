@@ -50,7 +50,7 @@ started.  It's the "Hello World" of RabbitMQ Streams.
 > We'll use the [.NET stream client](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client) provided by RabbitMQ.
 >
 > The client supports [.NET](https://dotnet.microsoft.com).
-> This tutorial will use RabbitMQ .NET stream client 1.8.0 and .NET, so you make sure
+> This tutorial will use RabbitMQ .NET stream client 1.x and .NET, so you make sure
 > you have it [installed](https://dotnet.microsoft.com) and in your PATH.
 >
 > RabbitMQ .NET stream client 1.8 and later versions are distributed via [nuget](https://www.nuget.org/packages/RabbitMQ.Stream.Client/).
@@ -141,13 +141,13 @@ The stream declaration operation is idempotent: the stream will only be created 
 
 A stream is an append-only log abstraction that allows for repeated consumption of messages until they expire.
 It is a good practice to always define the retention policy.
-In the example above, the stream is limited to be 5 GiB in size.
+In the example above, the stream is limited to be 5 GB in size.
 
 The message content is a byte array.
 Applications can encode the data they need to transfer using any appropriate format such as JSON, MessagePack, and so on.
 
-When the code above finishes running, the producer connection and stream-system
-connection will be closed. That's it for our producer.
+The complete program closes the producer and the stream-system
+connection when it is done. That's it for our producer.
 
 Each time the producer is run, it will send a single message to the server and the message will be appended to the stream.
 

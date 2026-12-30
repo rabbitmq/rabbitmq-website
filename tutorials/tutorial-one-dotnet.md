@@ -58,7 +58,7 @@ on behalf of the consumer.
 > use the .NET client provided by RabbitMQ.
 >
 > The client supports [.NET Core](https://www.microsoft.com/net/core) as
-> well as .NET Framework 4.6.2+. This tutorial will use RabbitMQ .NET client 7.0 and
+> well as .NET Framework 4.6.2+. This tutorial will use RabbitMQ .NET client 7.x and
 > .NET Core so please ensure that
 > you have it [installed](https://www.microsoft.com/net/core) and in your PATH.
 >
@@ -108,7 +108,7 @@ Now we have the .NET project set up we can write some code.
 
 We'll call our message publisher (sender) `Send.cs` and our message consumer (receiver)
 `Receive.cs`.  The publisher will connect to RabbitMQ, send a single message,
-then exit.
+then exit when [Enter] is pressed.
 
 In
 [`Send.cs`](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/Send/Send.cs),
@@ -121,7 +121,7 @@ https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/Send/Send.cs#L1-
 then we can create a connection to the server:
 
 ```csharp reference
-https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/Send/Send.cs#L1-L6
+https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/Send/Send.cs#L4-L6
 ```
 
 The connection abstracts the socket connection, and takes care of
@@ -188,7 +188,7 @@ before we try to consume messages from it.
 
 We're about to tell the server to deliver us the messages from the
 queue. Since it will push us messages asynchronously, we provide a
-callback. That is what `AsyncEventingBasicConsumer.Received` event handler
+callback. That is what `AsyncEventingBasicConsumer.ReceivedAsync` event handler
 does.
 
 ```csharp reference

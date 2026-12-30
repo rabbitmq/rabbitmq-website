@@ -49,7 +49,7 @@ create a simple client class. It's going to expose a method named `CallAsync`
 which sends an RPC request and awaits the answer:
 
 ```csharp reference
-https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCClient/RPCClient.cs#L112-L120
+https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCClient/RPCClient.cs#L125-L133
 ```
 
 > #### A note on RPC
@@ -86,7 +86,7 @@ a well-known name (be client-named).
 The server will then use that name to respond using [the default exchange](/docs/exchanges#default-exchange).
 
 ```csharp reference
-https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCClient/RPCClient.cs#L60-L74
+https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCClient/RPCClient.cs#L61-L66
 ```
 
 > #### Message properties
@@ -155,12 +155,12 @@ Putting it all together
 The Fibonacci task:
 
 ```csharp reference
-https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCServer/RPCServer.cs#L59-L68
+https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCServer/RPCServer.cs#L56-L68
 ```
 
 We declare our fibonacci function. It assumes only valid positive integer
-input. (Don't expect this one to work for big numbers, and it's probably the
-slowest recursive implementation possible).
+input. (Don't expect this one to work for big numbers: the result overflows
+`int` for values above 46).
 
 
 The code for our RPC server looks like this:
@@ -206,7 +206,7 @@ The client code is slightly more involved:
 Making the Client request:
 
 ```csharp reference
-https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCClient/RPCClient.cs#L112-L120
+https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/RPCClient/RPCClient.cs#L125-L133
 ```
 
 Set up as usual (see [tutorial one](./tutorial-one-dotnet)):
@@ -217,6 +217,7 @@ Our RPC service is now ready. We can start the server:
 cd RPCServer
 dotnet run
 # => [x] Awaiting RPC requests
+# => Press [enter] to exit.
 ```
 
 To request a fibonacci number run the client:
@@ -224,7 +225,10 @@ To request a fibonacci number run the client:
 ```bash
 cd RPCClient
 dotnet run
+# => RPC Client
 # => [x] Requesting fib(30)
+# => [.] Got '832040'
+# => Press [enter] to exit.
 ```
 
 The design presented here is not the only possible implementation of a RPC

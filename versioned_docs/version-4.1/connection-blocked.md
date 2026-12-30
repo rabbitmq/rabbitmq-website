@@ -81,19 +81,21 @@ connection.addBlockedListener(new BlockedListener() {
 
 With the [official .NET client](/client-libraries/dotnet-api-guide), blocked connection
 notifications can be received by registering for the
-`ConnectionBlocked` and `ConnectionUnblocked` events in `IConnection`:
+`ConnectionBlockedAsync` and `ConnectionUnblockedAsync` events in `IConnection`:
 
 ```csharp
-  public void HandleBlocked(object sender, ConnectionBlockedEventArgs args)
+  public Task HandleBlockedAsync(object sender, ConnectionBlockedEventArgs args)
   {
       // Connection is now blocked
+      return Task.CompletedTask;
   }
 
-  public void HandleUnblocked(object sender, EventArgs args)
+  public Task HandleUnblockedAsync(object sender, AsyncEventArgs args)
   {
       // Connection is now unblocked
+      return Task.CompletedTask;
   }
 
-Conn.ConnectionBlocked   += HandleBlocked;
-Conn.ConnectionUnblocked += HandleUnblocked;
+conn.ConnectionBlockedAsync   += HandleBlockedAsync;
+conn.ConnectionUnblockedAsync += HandleUnblockedAsync;
 ```

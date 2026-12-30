@@ -80,15 +80,13 @@ Channel ch = conn.createChannel();
 // ... use the channel to declare topology, publish, consume
 ```
 
-In .NET client channels are represented using the `IModel` interface, so the names in the API
-are different:
+In .NET client channels are represented using the `IChannel` interface, and its API is asynchronous:
 
 ```csharp
 var cf = new ConnectionFactory();
-var conn = cf.newConnection();
+var conn = await cf.CreateConnectionAsync();
 
-// the .NET client calls channels "models"
-var ch = conn.CreateModel();
+var ch = await conn.CreateChannelAsync();
 
 // ... use the channel to declare topology, publish, consume
 ```
@@ -115,14 +113,13 @@ ch.close();
 The same example using the .NET client:
 
 ```csharp
-// the .NET client calls channels "models"
-var ch = conn.CreateModel();
+var ch = await conn.CreateChannelAsync();
 
 // do some work
 
 // close the channel when it is no longer needed
 
-ch.Close();
+await ch.CloseAsync();
 ```
 
 As mentioned above, a closed channel cannot be used. An attempt to perform an operation

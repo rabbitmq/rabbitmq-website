@@ -77,8 +77,8 @@ The publisher uses `PublisherBuilder().Exchange(exchangeName)`; the consumer sub
 From `dotnet-amqp`:
 
 ```bash
-dotnet run --project ReceiveLogs/ReceiveLogs.csproj
-dotnet run --project EmitLog/EmitLog.csproj
+dotnet run -f net8.0 --project ReceiveLogs/ReceiveLogs.csproj
+dotnet run -f net8.0 --project EmitLog/EmitLog.csproj
 ```
 
 ### Source

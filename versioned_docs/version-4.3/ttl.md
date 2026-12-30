@@ -137,7 +137,7 @@ The same example in C#:
 ```csharp
 var args = new Dictionary<string, object?>();
 args.Add("x-message-ttl", 60000);
-await channel.QueueDeclareAsync("myqueue", false, false, false, args);
+await channel.QueueDeclareAsync("myqueue", true, false, false, args);
 ```
 
 It is possible to apply a message TTL policy to a queue which already
