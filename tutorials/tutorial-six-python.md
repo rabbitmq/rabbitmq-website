@@ -184,12 +184,10 @@ channel = connection.channel()
 channel.queue_declare(queue='rpc_queue', durable=True, arguments={'x-queue-type': 'quorum'})
 
 def fib(n):
-    if n == 0:
-        return 0
-    elif n == 1:
-        return 1
-    else:
-        return fib(n - 1) + fib(n - 2)
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
 
 def on_request(ch, method, props, body):
     n = int(body)
@@ -220,8 +218,6 @@ The server code is rather straightforward:
   * As usual we start by establishing the connection and declaring
     the queue `rpc_queue`.
   * We declare our fibonacci function. It assumes only valid positive integer input.
-    (Don't expect this one to work for big numbers,
-    it's probably the slowest recursive implementation possible).
   * We declare a callback `on_request` for `basic_consume`,
     the core of the RPC server. It's executed when the request
     is received. It does the work and sends the response back.

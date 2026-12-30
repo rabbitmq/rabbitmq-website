@@ -184,7 +184,7 @@ the message.
 
 ```python
 def callback(ch, method, properties, body):
-    print(f" [x] Received {body}")
+    print(f" [x] Received {body.decode()}")
 ```
 
 Next, we need to tell RabbitMQ that this particular callback function should
@@ -259,7 +259,7 @@ def main():
     channel.queue_declare(queue='hello', durable=True, arguments={'x-queue-type': 'quorum'})
 
     def callback(ch, method, properties, body):
-        print(f" [x] Received {body}")
+        print(f" [x] Received {body.decode()}")
 
     channel.basic_consume(queue='hello', on_message_callback=callback, auto_ack=True)
 
@@ -300,7 +300,7 @@ The consumer will print the message:
 
 ```bash
 # => [*] Waiting for messages. To exit press CTRL+C
-# => [x] Received 'Hello World!'
+# => [x] Received Hello World!
 ```
 
 Hurray! We were able to send our first message through RabbitMQ. As you might
