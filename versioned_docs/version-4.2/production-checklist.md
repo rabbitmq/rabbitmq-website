@@ -319,6 +319,15 @@ RabbitMQ provides a comprehensive set of [configurable limits](./limits) at mult
 Adopting these limits is particularly important in multi-tenant environments or when RabbitMQ is offered as a service.
 Even in single-tenant deployments, limits help prevent resource leaks and provide early detection of application issues.
 
+If clients are not trusted, set limits as low as the applications allow, including:
+
+ * The number of connections [per user](./user-limits) and [per virtual host](./vhosts#limits)
+ * The number of channels (`channel_max`), sessions (`session_max_per_connection`) and links (`link_max_per_session`)
+ * The message size (`max_message_size`)
+
+These limits multiply, because a client can reach several of them at the same time.
+Limits do not replace separate clusters for tenants that [do not trust each other](./vhosts#multi-tenancy).
+
 Consult the [Configurable Limits guide](./limits) for detailed information on available limits and how to configure them.
 
 
