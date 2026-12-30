@@ -2230,8 +2230,6 @@ Automatic connection recovery is activated by default: client libraries will aut
 Automatic topology recovery is also activated as soon as connection recovery is: client libraries will recreate AMQP entities, as well as publishers and consumers for the recovering connection.
 Developers have less to worry about network stability and node restart, as client libraries will take care of it.
 
-The .NET client differs: topology recovery is disabled by default (enable it with `RecoveryConfiguration.Topology(true)`), and the default back-off delay policy waits a random 0.5 to 1.5 seconds multiplied by a factor from 2 to 5, giving up after 12 attempts.
-
 The client tries to reconnect every 5 seconds until it succeeds. It is possible to change this behavior by customizing the back-off delay policy:
 
 <Tabs groupId="languages">
@@ -2304,6 +2302,8 @@ await environment.createConnection({
 </TabItem>
 
 </Tabs>
+
+The .NET client differs: it does not redeclare queues, exchanges and bindings unless `RecoveryConfiguration.Topology(true)` is set (publishers and consumers are always recovered), and its default back-off delay is a random 0.5 to 1.5 seconds multiplied by a factor that cycles from 2 to 5 and then 1, giving up after 12 attempts.
 
 It is also possible to deactivate topology recovery if it is not appropriate for a given application.
 The application would usually register a connection [lifecycle listener](#lifecycle-listeners) to know when the connection is recovered and recover its own state accordingly.

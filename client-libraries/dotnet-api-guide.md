@@ -589,7 +589,7 @@ There is a number of concurrency-related topics for a library user to consider.
 
 An `IChannel` instance can be used by multiple threads or tasks concurrently.
 
-Concurrent `IChannel.BasicPublishAsync` calls do not interleave frames on the wire: each message is serialised into a single buffer before it is written to the socket. With [publisher confirms](/docs/confirms#publisher-confirms) enabled, sequence number assignment and the write happen under a per-channel lock, so sequence numbers match the order in which messages are sent.
+Concurrent `IChannel.BasicPublishAsync` calls do not interleave frames on the wire: all frames of a message are queued to the socket writer as a single unit. With [publisher confirms](/docs/confirms#publisher-confirms) enabled, sequence number assignment and the write happen under a per-channel lock, so sequence numbers match the order in which messages are sent.
 
 Methods that wait for a response from RabbitMQ, such as `IChannel.QueueDeclareAsync` or `IChannel.BasicQosAsync`, are serialised per channel: concurrent callers wait for each other.
 
