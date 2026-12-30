@@ -220,7 +220,7 @@ Consumer consumer = connection.consumerBuilder()
     .builder()
     .messageHandler((ctx, msg) -> {
         String filterValue = (String) msg.annotation("x-stream-filter-value");
-        // This filter will be evaluted client-side per message (Stage 3).
+        // This filter will be evaluated client-side per message (Stage 3).
         if ("invoices".equals(filterValue) || "orders".equals(filterValue)) {
             // message processing
         }
@@ -262,7 +262,7 @@ class MyMessageHandler(AMQPMessagingHandler):
 
     def on_message(self, event: Event):
         filterValue = event.message.annotations["x-stream-filter-value"]
-        ### This filter will be evaluted client-side per message (Stage 3).
+        ### This filter will be evaluated client-side per message (Stage 3).
         if filterValue == "invoices" or filterValue == "orders":
             ### message processing
 
@@ -290,7 +290,7 @@ consumer, err := connection.NewConsumer(context.Background(), qName, &
 deliveryContext, err := consumer.Receive(context.Background())
 var filterValue string
 filterValue = deliveryContext.Message().Annotations["x-stream-filter-value"].(string)
-// This filter will be evaluted client-side per message (Stage 3).
+// This filter will be evaluated client-side per message (Stage 3).
 if filterValue == "orders" || filterValue == "invoices"  {
     // process message ...
 }
@@ -306,7 +306,7 @@ Filter = #{%% This Bloom filter will be evaluated server-side per chunk (Stage 1
            #filter{descriptor = <<"rabbitmq:stream-filter">>,
                    value = {utf8, <<"invoices">>}},
 
-           %% This filter will be evaluted server-side per message (Stage 2).
+           %% This filter will be evaluated server-side per message (Stage 2).
            <<"my AMQP Property filter">> =>
            #filter{descriptor = <<"amqp:application-properties-filter">>,
                    value = {map, [{{utf8, <<"category">>},
@@ -397,7 +397,7 @@ channel.basicConsume(
   Collections.singletonMap("x-stream-filter", "emea"),
   (consumerTag, message) -> {
     Map<String, Object> headers = message.getProperties().getHeaders();
-    // This filter will be evaluted client-side per message (Stage 3).
+    // This filter will be evaluated client-side per message (Stage 3).
     if ("emea".equals(headers.get("x-stream-filter-value"))) {
       // message processing ...
     }
@@ -438,7 +438,7 @@ Consumer consumer = environment.consumerBuilder()
   .filter()
     // This Bloom filter will be evaluated server-side per chunk (Stage 1).
     .values("emea")  
-    // This filter will be evaluted client-side per message (Stage 3).
+    // This filter will be evaluated client-side per message (Stage 3).
     .postFilter(msg -> "emea".equals(msg.getApplicationProperties().get("region")))  
   .builder()
   .messageHandler((ctx, msg) -> {
@@ -989,7 +989,7 @@ Consumer consumer = connection.consumerBuilder()
         // This Bloom filter will be evaluated server-side per chunk (Stage 1).
         .filterValues("order.created")
         .filter()
-            // This complex SQL filter expression will be evaluted server-side
+            // This complex SQL filter expression will be evaluated server-side
             // per message at stage 2.
             .sql("p.subject = 'order.created' AND " +
                  "p.creation_time > UTC() - 3600000 AND " +
@@ -1016,7 +1016,7 @@ IConsumer consumer = await connection.ConsumerBuilder().Queue("my-queue").
     // This Bloom filter will be evaluated server-side per chunk (Stage 1). 
     .FilterValues("order.created")
     .Filter()
-     // This complex SQL filter expression will be evaluted server-side
+     // This complex SQL filter expression will be evaluated server-side
      // per message at stage 2.     
     .Sql("p.subject = 'order.created' AND " +
          "p.creation_time > UTC() - 3600000 AND " +
@@ -1034,7 +1034,7 @@ consumer, err := amqpConnection.NewConsumer(context.Background(), "my-queue",
         StreamFilterOptions: &rmq.StreamFilterOptions{
             // This Bloom filter will be evaluated server-side per chunk (Stage 1).
             Values: []string{"order.created"},
-            // This complex SQL filter expression will be evaluted server-side
+            // This complex SQL filter expression will be evaluated server-side
             // per message at stage 2.
             SQL:"p.subject = 'order.created' AND " +
                 "p.creation_time > UTC() - 3600000 AND " +
@@ -1057,7 +1057,7 @@ consumer, err := amqpConnection.NewConsumer(context.Background(), "my-queue",
             filter_options=StreamFilterOptions(
                 # This Bloom filter will be evaluated server-side per chunk (Stage 1).
                 values=["order.created"],
-                # This complex SQL filter expression will be evaluted server-side
+                # This complex SQL filter expression will be evaluated server-side
                 # per message at stage 2.
                 sql="p.subject = 'order.created' AND " +
                 "p.creation_time > UTC() - 3600000 AND " +
@@ -1082,7 +1082,7 @@ Filter = #{%% This Bloom filter will be evaluated server-side per chunk at stage
            #filter{descriptor = <<"rabbitmq:stream-filter">>,
                    value = {utf8, <<"order.created">>}},
 
-           %% This complex SQL filter expression will be evaluted server-side
+           %% This complex SQL filter expression will be evaluated server-side
            %% per message at stage 2.
            <<"sql-filter">> => #filter{descriptor = <<"amqp:sql-filter">>,
                                        value = {utf8, Expression}}},
@@ -1103,7 +1103,7 @@ const consumer = await connection.createConsumer({
         sqlFilter: "p.subject = 'order.created' AND " +
          "p.creation_time > UTC() - 3600000 AND " +
          "region IN ('AMER', 'EMEA', 'APJ') AND " +
-         "(h.priority > 4 OR price >= 99.99 OR premium_customer = TRUE)",  // This complex SQL filter expression will be evaluted server-side
+         "(h.priority > 4 OR price >= 99.99 OR premium_customer = TRUE)",  // This complex SQL filter expression will be evaluated server-side
                                                                            // per message at stage 2.     
       },
       messageHandler: (context, message) => {
