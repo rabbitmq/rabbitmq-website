@@ -110,7 +110,8 @@ try
         if (pr.Outcome.State != OutcomeState.Accepted)
         {
             Console.Error.WriteLine($"Unexpected publish outcome: {pr.Outcome.State}");
-            Environment.Exit(1);
+            Environment.ExitCode = 1;
+            return;
         }
 
         Console.WriteLine($" [x] Sent {body}");
