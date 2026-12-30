@@ -55,7 +55,7 @@ messages from that queue.
 > RabbitMQ speaks multiple protocols. This tutorial uses AMQP 0-9-1, which is an open,
 > general-purpose protocol for messaging. There are a number of clients for RabbitMQ
 > in [many different languages](/client-libraries/devtools).  In this tutorial
-> series we're going to use [Pika 1.0.0](https://pika.readthedocs.org/en/stable/),
+> series we're going to use [Pika 1.5.0](https://pika.readthedocs.org/en/stable/) or later,
 > which is the Python client recommended
 > by the RabbitMQ team. To install it you can use the
 > [`pip`](https://pip.pypa.io/en/stable/quickstart/) package management tool:
@@ -79,7 +79,7 @@ RabbitMQ server.
 #!/usr/bin/env python
 import pika
 
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
+connection = pika.Connection(pika.ConnectionParameters('localhost'))
 channel = connection.channel()
 ```
 
@@ -202,12 +202,17 @@ created a queue above &#8210; using `queue_declare`.
 
 The `auto_ack` parameter will be described [later on](./tutorial-two-python).
 
-And finally, we enter a never-ending loop that waits for data and runs callbacks
-whenever necessary, and catch `KeyboardInterrupt` during program shutdown.
+And finally, we wait for messages. `pika.Connection` runs its I/O loop and
+callbacks on background threads, so the main thread only has to wait while the
+connection is open, then close it on `KeyboardInterrupt`.
 
 ```python
 print(' [*] Waiting for messages. To exit press CTRL+C')
-channel.start_consuming()
+try:
+    while connection.is_open:
+        time.sleep(1)
+finally:
+    connection.close()
 ```
 
 ```python
@@ -230,7 +235,7 @@ if __name__ == '__main__':
 #!/usr/bin/env python
 import pika
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 
@@ -245,10 +250,10 @@ connection.close()
 
 ```python
 #!/usr/bin/env python
-import pika, sys, os
+import pika, sys, os, time
 
 def main():
-    connection = pika.BlockingConnection(pika.ConnectionParameters(host='localhost'))
+    connection = pika.Connection(pika.ConnectionParameters(host='localhost'))
     channel = connection.channel()
 
     channel.queue_declare(queue='hello', durable=True, arguments={'x-queue-type': 'quorum'})
@@ -259,7 +264,11 @@ def main():
     channel.basic_consume(queue='hello', on_message_callback=callback, auto_ack=True)
 
     print(' [*] Waiting for messages. To exit press CTRL+C')
-    channel.start_consuming()
+    try:
+        while connection.is_open:
+            time.sleep(1)
+    finally:
+        connection.close()
 
 if __name__ == '__main__':
     try:

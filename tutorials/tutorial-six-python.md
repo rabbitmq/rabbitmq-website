@@ -31,7 +31,7 @@ import T6DiagramFull from '@site/src/components/Tutorials/T6DiagramFull.md';
 ### Prerequisites
 
 As with other Python tutorials, we will use the [Pika](https://pypi.python.org/pypi/pika) RabbitMQ client
-[version 1.0.0](https://pika.readthedocs.io/en/stable/).
+[version 1.5.0](https://pika.readthedocs.io/en/stable/) or later.
 
 ### What This Tutorial Focuses On
 
@@ -174,8 +174,9 @@ Putting it all together
 ```python
 #!/usr/bin/env python
 import pika
+import time
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 
 channel = connection.channel()
@@ -207,7 +208,11 @@ channel.basic_qos(prefetch_count=1)
 channel.basic_consume(queue='rpc_queue', on_message_callback=on_request)
 
 print(" [x] Awaiting RPC requests")
-channel.start_consuming()
+try:
+    while connection.is_open:
+        time.sleep(1)
+except KeyboardInterrupt:
+    connection.close()
 ```
 
 The server code is rather straightforward:
@@ -230,13 +235,14 @@ The server code is rather straightforward:
 ```python
 #!/usr/bin/env python
 import pika
+import threading
 import uuid
 
 
 class FibonacciRpcClient(object):
 
     def __init__(self):
-        self.connection = pika.BlockingConnection(
+        self.connection = pika.Connection(
             pika.ConnectionParameters(host='localhost'))
 
         self.channel = self.connection.channel()
@@ -251,13 +257,16 @@ class FibonacciRpcClient(object):
 
         self.response = None
         self.corr_id = None
+        self.responded = threading.Event()
 
     def on_response(self, ch, method, props, body):
         if self.corr_id == props.correlation_id:
             self.response = body
+            self.responded.set()
 
     def call(self, n):
         self.response = None
+        self.responded.clear()
         self.corr_id = str(uuid.uuid4())
         self.channel.basic_publish(
             exchange='',
@@ -267,8 +276,7 @@ class FibonacciRpcClient(object):
                 correlation_id=self.corr_id,
             ),
             body=str(n))
-        while self.response is None:
-            self.connection.process_data_events(time_limit=None)
+        self.responded.wait()
         return int(self.response)
 
 
@@ -277,6 +285,8 @@ fibonacci_rpc = FibonacciRpcClient()
 print(" [x] Requesting fib(30)")
 response = fibonacci_rpc.call(30)
 print(f" [.] Got {response}")
+
+fibonacci_rpc.connection.close()
 ```
 
 The client code is slightly more involved:
@@ -288,7 +298,7 @@ The client code is slightly more involved:
   * The `on_response` callback that gets executed on every response is
     doing a very simple job, for every response message it checks if
     the `correlation_id` is the one we're looking for. If so, it saves
-    the response in `self.response` and breaks the consuming loop.
+    the response in `self.response` and sets the `self.responded` event.
   * Next, we define our main `call` method - it does the actual
     RPC request.
   * In `call` method, we generate a unique `correlation_id`
@@ -296,7 +306,7 @@ The client code is slightly more involved:
     use this value to catch the appropriate response.
   * Also in `call` method, we publish the request message, with two properties:
     `reply_to` and `correlation_id`.
-  * At the end we wait until the proper response
+  * At the end we wait on `self.responded` until the proper response
     arrives and return the response back to the user.
 
 Our RPC service is now ready. We can start the server:

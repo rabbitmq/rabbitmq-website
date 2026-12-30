@@ -33,7 +33,7 @@ import T3DiagramFull from '@site/src/components/Tutorials/T3DiagramFull.md';
 ### Prerequisites
 
 As with other Python tutorials, we will use the [Pika](https://pypi.python.org/pypi/pika) RabbitMQ client
-[version 1.0.0](https://pika.readthedocs.io/en/stable/).
+[version 1.5.0](https://pika.readthedocs.io/en/stable/) or later.
 
 ### What This Tutorial Focuses On
 
@@ -215,7 +215,7 @@ value is ignored for `fanout` exchanges.
 import pika
 import sys
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 
@@ -239,8 +239,9 @@ but that's okay for us; if no consumer is listening yet we can safely discard th
 ```python
 #!/usr/bin/env python
 import pika
+import time
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 
@@ -259,7 +260,11 @@ def callback(ch, method, properties, body):
 channel.basic_consume(
     queue=queue_name, on_message_callback=callback, auto_ack=True)
 
-channel.start_consuming()
+try:
+    while connection.is_open:
+        time.sleep(1)
+except KeyboardInterrupt:
+    connection.close()
 ```
 
 We're done. If you want to save logs to a file, just open a console and type:
