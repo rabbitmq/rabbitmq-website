@@ -33,7 +33,7 @@ import T4DiagramFull from '@site/src/components/Tutorials/T4DiagramFull.md';
 ### Prerequisites
 
 As with other Python tutorials, we will use the [Pika](https://pypi.python.org/pypi/pika) RabbitMQ client
-[version 1.0.0](https://pika.readthedocs.io/en/stable/).
+[version 1.5.0](https://pika.readthedocs.io/en/stable/) or later.
 
 ### What This Tutorial Focuses On
 
@@ -177,7 +177,7 @@ Putting it all together
 import pika
 import sys
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 
@@ -197,8 +197,9 @@ connection.close()
 #!/usr/bin/env python
 import pika
 import sys
+import time
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 
@@ -226,7 +227,11 @@ def callback(ch, method, properties, body):
 channel.basic_consume(
     queue=queue_name, on_message_callback=callback, auto_ack=True)
 
-channel.start_consuming()
+try:
+    while connection.is_open:
+        time.sleep(1)
+except KeyboardInterrupt:
+    connection.close()
 ```
 
 If you want to save only 'warning' and 'error' (and not 'info') log

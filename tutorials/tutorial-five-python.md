@@ -31,7 +31,7 @@ import T5DiagramTopicX from '@site/src/components/Tutorials/T5DiagramTopicX.md';
 ### Prerequisites
 
 As with other Python tutorials, we will use the [Pika](https://pypi.python.org/pypi/pika) RabbitMQ client
-[version 1.0.0](https://pika.readthedocs.io/en/stable/).
+[version 1.5.0](https://pika.readthedocs.io/en/stable/) or later.
 
 ### What This Tutorial Focuses On
 
@@ -139,7 +139,7 @@ The code is almost the same as in the
 import pika
 import sys
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 
@@ -159,8 +159,9 @@ connection.close()
 #!/usr/bin/env python
 import pika
 import sys
+import time
 
-connection = pika.BlockingConnection(
+connection = pika.Connection(
     pika.ConnectionParameters(host='localhost'))
 channel = connection.channel()
 
@@ -188,7 +189,11 @@ def callback(ch, method, properties, body):
 channel.basic_consume(
     queue=queue_name, on_message_callback=callback, auto_ack=True)
 
-channel.start_consuming()
+try:
+    while connection.is_open:
+        time.sleep(1)
+except KeyboardInterrupt:
+    connection.close()
 ```
 
 To receive all the logs run:

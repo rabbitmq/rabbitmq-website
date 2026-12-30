@@ -32,7 +32,7 @@ import T2DiagramPrefetch from '@site/src/components/Tutorials/T2DiagramPrefetch.
 ### Prerequisites
 
 As with other Python tutorials, we will use the [Pika](https://pypi.python.org/pypi/pika) RabbitMQ client
-[version 1.0.0](https://pika.readthedocs.io/en/stable/).
+[version 1.5.0](https://pika.readthedocs.io/en/stable/) or later.
 
 <T2DiagramToC/>
 
@@ -350,14 +350,14 @@ channel.queue_declare(
 # Read the task from command-line arguments.
 message = ' '.join(sys.argv[1:]) or "Hello World!"
 
-# Publish the message with delivery_mode=2
+# Publish the message as persistent
 # so it survives a broker restart.
 channel.basic_publish(
     exchange='',
     routing_key='task_queue',
     body=message,
     properties=pika.BasicProperties(
-        delivery_mode=2
+        delivery_mode=pika.DeliveryMode.Persistent
     )
 )
 
@@ -372,7 +372,6 @@ connection.close()
 #!/usr/bin/env python
 import pika
 import time
-import threading
 
 connection = pika.Connection(
     pika.ConnectionParameters(host='localhost')
@@ -409,8 +408,9 @@ channel.basic_consume(
 
 try:
     # Connection runs its I/O loop in a background thread.
-    # Keep the main thread alive while consuming.
-    threading.Event().wait()
+    # Keep the main thread alive while the connection is open.
+    while connection.is_open:
+        time.sleep(1)
 
 except KeyboardInterrupt:
     print("Stopping worker...")
