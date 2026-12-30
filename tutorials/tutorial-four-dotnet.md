@@ -154,7 +154,7 @@ Putting it all together
 <T4DiagramFull/>
 
 
-The code for `EmitLogDirect.cs` class:
+The code for `EmitLogDirect.cs`:
 
 ```csharp reference
 https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/EmitLogDirect/EmitLogDirect.cs
@@ -183,7 +183,8 @@ terminal and do:
 ```bash
 cd ReceiveLogsDirect
 dotnet run info warning error
-# => [*] Waiting for logs. To exit press CTRL+C
+# => [*] Waiting for messages.
+# => Press [enter] to exit.
 ```
 
 And, for example, to emit an `error` log message just type:

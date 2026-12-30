@@ -54,9 +54,7 @@ In the previous part of this tutorial we sent a message containing
 "Hello World!". Now we'll be sending strings that stand for complex
 tasks. We don't have a real-world task, like images to be resized or
 pdf files to be rendered, so let's fake it by just pretending we're
-busy - by using the `Task.Delay()` function (you will need to add
- `using System.Threading.Tasks;` near the top of the file to get access to
-the `Task` APIs).
+busy - by using the `Task.Delay()` function.
 We'll take the number of dots in the string as its complexity; every
 dot will account for one second
 of "work".  For example, a fake task described by `Hello...`
@@ -87,7 +85,7 @@ Update the initialization of the _message_ variable:
 https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/NewTask/NewTask.cs#L11
 ```
 
-Add the _GetMessage_ method to the end of the _NewTask_ class:
+Add the _GetMessage_ method to the end of _NewTask.cs_:
 ```csharp reference
 https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/NewTask/NewTask.cs#L23-L26
 ```
@@ -113,7 +111,7 @@ consumer.ReceivedAsync += async (model, ea) =>
   await Task.Delay(dots * 1000);
 
   Console.WriteLine(" [x] Done");
-}
+};
 ```
 
 Round-robin dispatching
@@ -133,6 +131,7 @@ These consoles will be our two consumers - C1 and C2.
 # shell 1
 cd Worker
 dotnet run
+# => [*] Waiting for messages.
 # => Press [enter] to exit.
 ```
 
@@ -140,6 +139,7 @@ dotnet run
 # shell 2
 cd Worker
 dotnet run
+# => [*] Waiting for messages.
 # => Press [enter] to exit.
 ```
 
@@ -160,6 +160,7 @@ Let's see what is delivered to our workers:
 
 ```bash
 # shell 1
+# => [*] Waiting for messages.
 # => Press [enter] to exit.
 # => [x] Received First message.
 # => [x] Done
@@ -171,6 +172,7 @@ Let's see what is delivered to our workers:
 
 ```bash
 # shell 2
+# => [*] Waiting for messages.
 # => Press [enter] to exit.
 # => [x] Received Second message..
 # => [x] Done
@@ -243,7 +245,7 @@ to learn more.
 
 > #### Forgotten acknowledgment
 >
-> It's a common mistake to miss the `BasicAck`. It's an easy error,
+> It's a common mistake to miss the `BasicAckAsync`. It's an easy error,
 > but the consequences are serious. Messages will be redelivered
 > when your client quits (which may look like random redelivery), but
 > RabbitMQ will eat more and more memory as it won't be able to release
@@ -333,13 +335,13 @@ to the n-th consumer.
 
 <T2DiagramPrefetch/>
 
-In order to change this behavior we can use the `BasicQos` method with the
+In order to change this behavior we can use the `BasicQosAsync` method with the
 `prefetchCount` = `1` setting. This tells RabbitMQ not to give more than
 one message to a worker at a time. Or, in other words, don't dispatch
 a new message to a worker until it has processed and acknowledged the
 previous one. Instead, it will dispatch it to the next worker that is not still busy.
 
-After the existing _QueueDeclareAsync_ in _Worker.cs_ add the call to `BasicQos`:
+After the existing _QueueDeclareAsync_ in _Worker.cs_ add the call to `BasicQosAsync`:
 ```csharp reference
 https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/Worker/Worker.cs#L9-L12
 ```

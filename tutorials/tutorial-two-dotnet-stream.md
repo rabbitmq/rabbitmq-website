@@ -114,7 +114,7 @@ This part of the code is the same as in the sending program, so it is skipped in
 The receiving program starts a consumer that attaches at the beginning of the stream (`new OffsetTypeFirst()`).
 It uses variables to output the offsets of the first and last received messages at the end of the program.
 
-The consumer stops when it receives the marker message: it assigns the offset to a variable, closes the consumer, and decrement the `CountdownEvent`.
+The consumer stops when it receives the marker message: it assigns the offset to a variable, closes the consumer, and decrements the `CountdownEvent`.
 Like for the sender, the `CountdownEvent` tells the program to move on when the consumer is done with its job.
 
 ```csharp
@@ -163,7 +163,7 @@ Messages confirmed.
 ```
 
 Let's run now the receiver.
-Open a new tab and `cd` into the `OffsetTrackingSend` directory.
+Open a new tab and `cd` into the `OffsetTrackingReceive` directory.
 Remember it should start from the beginning of the stream because of the `first` offset specification.
 
 ```shell
@@ -175,7 +175,7 @@ Here is the output:
 ```shell
 Started consuming...
 First message received.
-Done consuming, first offset 0, last offset 99
+Done consuming, first offset 0, last offset 99.
 ```
 
 :::note[What is an offset?]
@@ -185,7 +185,7 @@ The offset is the index of a given message in the array.
 
 A stream is different from a queue: consumers can read and re-read the same messages and the messages stay in the stream.
 
-Let's try this feature by using the `offset(long)` specification to attach at a given offset.
+Let's try this feature by using the `OffsetTypeOffset` specification to attach at a given offset.
 Set the `offsetSpecification` variable from `OffsetTypeFirst()` to `OffsetTypeOffset(42)`:
 
 ```csharp
@@ -280,7 +280,7 @@ var consumedCde = new CountdownEvent(1);
 var consumer = await Consumer.Create(new ConsumerConfig(streamSystem, stream)
 {
     OffsetSpec = offsetSpecification,
-    Reference =  consumerName,  // the consumer must a have name
+    Reference =  consumerName,  // the consumer must have a name
     MessageHandler = async (_, consumer, context, message) => {
         if (Interlocked.CompareExchange(ref firstOffset, context.Offset, initialValue) == initialValue) {
             Console.WriteLine("First message received.");

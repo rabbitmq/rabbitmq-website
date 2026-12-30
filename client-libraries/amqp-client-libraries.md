@@ -106,8 +106,8 @@ using RabbitMQ.AMQP.Client.Impl;
 // ...
 
 // create the environment instance
-IEnvironment environment = await AmqpEnvironment.CreateAsync(
-    ConnectionSettingBuilder.Create().Build());
+IEnvironment environment = AmqpEnvironment.Create(
+    ConnectionSettingsBuilder.Create().Build());
 // ...
 // close the environment when the application stops
 await environment.CloseAsync();
@@ -201,10 +201,10 @@ connection.close();
 IConnection connection = await environment.CreateConnectionAsync();
 
 //open a connection from the environment with different settings
-ConnectionSettingBuilder otherSettingBuilder = ConnectionSettingBuilder.Create()
+ConnectionSettingsBuilder otherSettingBuilder = ConnectionSettingsBuilder.Create()
     .ContainerId("my_containerId")
     .Host("localhost");
-IConnection connection = await environment.CreateConnectionAsync(otherSettingBuilder.Build());
+IConnection otherConnection = await environment.CreateConnectionAsync(otherSettingBuilder.Build());
 // ...
 // close the connection when it is no longer necessary
 await connection.CloseAsync();
@@ -509,19 +509,19 @@ Publisher publisher3 = connection.publisherBuilder()
 
 ```csharp title="Creating publishers with different targets"
 // publish to an exchange with a routing key
-Publisher publisher = await connection.PublisherBuilder()
+IPublisher publisher1 = await connection.PublisherBuilder()
     .Exchange("foo")
     .Key("bar")
     .BuildAsync();
 
 
 // publish to an exchange without a routing key
-Publisher publisher = await connection.PublisherBuilder()
+IPublisher publisher2 = await connection.PublisherBuilder()
     .Exchange("foo") // /exchanges/foo
     .BuildAsync();
 
 // publish to a queue
-  IPublisher publisher = await _connection.PublisherBuilder()
+  IPublisher publisher3 = await connection.PublisherBuilder()
   .Queue("some-queue")// /queues/some-queue
   .BuildAsync();
 ```
@@ -644,16 +644,16 @@ IPublisher publisher = await connection.PublisherBuilder()
 IMessage message = new AmqpMessage("Hello!").ToAddress()
     .Exchange("foo")
     .Key("bar")
-    .Build()
+    .Build();
 
-await aPublisher.PublishAsync(message);
+await publisher.PublishAsync(message);
 
 // publish to a queue
-IMessage message = new AmqpMessage("Hello!").ToAddress()
+IMessage message2 = new AmqpMessage("Hello!").ToAddress()
     .Queue("foo")
-    .Build()
+    .Build();
 
-await aPublisher.PublishAsync(message);
+await publisher.PublishAsync(message2);
 ```
 
 </TabItem>
@@ -827,10 +827,11 @@ Consumer consumer = connection.consumerBuilder()
 ```csharp title="Creating a consumer"
 IConsumer consumer = await connection.ConsumerBuilder()
     .Queue("some-queue")
-    .MessageHandler(async (context, message) =>
+    .MessageHandler((context, message) =>
     {
         // deal with the message
-        await context.AcceptAsync();// settle the message
+        context.Accept();// settle the message
+        return Task.CompletedTask;
     }
 ).BuildAndStartAsync();
 ```
@@ -953,11 +954,11 @@ consumer.close();
 
 ```csharp title="Closing a consumer gracefully"
 // pause the delivery of messages
-consumer.pause();
+consumer.Pause();
 // ensure the number of unsettled messages reaches 0
-long unsettledMessageCount = consumer.UnsettledMessageCount();
+long unsettledMessageCount = consumer.UnsettledMessageCount;
 // close the consumer
-consumer.close();
+await consumer.CloseAsync();
 ```
 
 </TabItem>
@@ -1014,8 +1015,10 @@ IConsumer consumer = await connection.ConsumerBuilder()
     .Stream()
     .Offset(StreamOffsetSpecification.First)
     .Builder()
-    .MessageHandler( async (context, message) => {
+    .MessageHandler((context, message) => {
             // message processing
+            context.Accept();
+            return Task.CompletedTask;
     })
     .BuildAndStartAsync();
 ```
@@ -1108,13 +1111,14 @@ IConsumer consumer = await connection.ConsumerBuilder()
     .FilterValues(["invoices", "orders"])
     .FilterMatchUnfiltered(true)
     .Builder()
-    .MessageHandler(async (context, message) => {
-        string filterValue = (string)message.Annotation("x-stream-filter-value");
-        if (filterValue.Equals("invoices")|| filterValue.Equals("orders"))
+    .MessageHandler((context, message) => {
+        string? filterValue = (string?)message.Annotation("x-stream-filter-value");
+        if (filterValue == "invoices" || filterValue == "orders")
         {
             // message processing
         }
         context.Accept();
+        return Task.CompletedTask;
 
         }
 ).BuildAndStartAsync();
@@ -1301,7 +1305,7 @@ management.close();
 IManagement management = connection.Management();
 // ...
 // close the management instance when it is no longer needed
-await management.CloseAsync()
+await management.CloseAsync();
 ```
 
 </TabItem>
@@ -1425,7 +1429,7 @@ management.exchange()
 <TabItem value="csharp" label="C#">
 
 ```csharp title="Creating an exchange of a non-built-in type"
-await _management.Exchange("myExchange")
+await management.Exchange("myExchange")
     .Type("x-delayed-message")
     .Argument("x-delayed-type", "direct")
     .DeclareAsync();
@@ -1505,7 +1509,7 @@ await management.Exchange("my-exchange").DeleteAsync();
 
 <TabItem value="python" label="Python">
 
-```csharp title="Deleting an exchange"
+```python title="Deleting an exchange"
 exchange_name = "my-exchange"
 management.delete_exchange(exchange_name)
 ```
@@ -1554,7 +1558,7 @@ management.queue()
 IQueueSpecification queueSpec = management
     .Queue("myqueue")
     .Exclusive(true)
-    .AutoDelete(false)
+    .AutoDelete(false);
 await queueSpec.DeclareAsync();
 ```
 
@@ -1562,7 +1566,7 @@ await queueSpec.DeclareAsync();
 
 <TabItem value="python" label="Python">
 
-```csharp title="Creating a classic queue"
+```python title="Creating a classic queue"
 queue_name = "myqueue"
 management.declare_queue(ClassicQueueSpecification(name=queue_name))
 ```
@@ -1812,7 +1816,7 @@ await management.Queue("myqueue").DeleteAsync();
 
 <TabItem value="python" label="Python">
 
-```csharp title="Deleting a queue"
+```python title="Deleting a queue"
 management.delete_queue(name="myqueue")
 ```
 
@@ -2133,7 +2137,7 @@ Publisher publisher = connection.publisherBuilder()
 ```csharp title="Attach an event to the ChangeState"
 publisher.ChangeState += (sender, fromState, toState, e) =>
 {
-}
+};
 ```
 
 </TabItem>
@@ -2188,7 +2192,7 @@ Consumer consumer = connection.consumerBuilder()
 ```csharp title="Attach an event to the ChangeState"
 consumer.ChangeState += (sender, fromState, toState, e) =>
 {
-}
+};
 ```
 
 </TabItem>
@@ -2249,8 +2253,8 @@ class MyBackOffDelay : IBackOffDelayPolicy {
 }
 
 await AmqpConnection.CreateAsync(
-    ConnectionSettingBuilder.Create().RecoveryConfiguration(
-    RecoveryConfiguration.Create()
+    ConnectionSettingsBuilder.Create().RecoveryConfiguration(
+    new RecoveryConfiguration()
     .BackOffDelayPolicy(new MyBackOffDelay())).Build());
 ```
 
@@ -2299,6 +2303,8 @@ await environment.createConnection({
 
 </Tabs>
 
+The .NET client differs: it does not redeclare queues, exchanges and bindings unless `RecoveryConfiguration.Topology(true)` is set (publishers and consumers are always recovered), and its default back-off delay is a random 0.5 to 1.5 seconds multiplied by a factor that cycles from 2 to 5 and then 1, giving up after 12 attempts.
+
 It is also possible to deactivate topology recovery if it is not appropriate for a given application.
 The application would usually register a connection [lifecycle listener](#lifecycle-listeners) to know when the connection is recovered and recover its own state accordingly.
 
@@ -2323,8 +2329,8 @@ Connection connection = environment.connectionBuilder()
 
 ```csharp title="Deactivating topology recovery"
 await AmqpConnection.CreateAsync(
-    ConnectionSettingBuilder.Create().RecoveryConfiguration(
-    RecoveryConfiguration.Create()
+    ConnectionSettingsBuilder.Create().RecoveryConfiguration(
+    new RecoveryConfiguration()
     .Topology(false)) // deactivate topology recovery
     .Build());
 
@@ -2377,8 +2383,8 @@ Connection connection = environment.connectionBuilder()
 
 ```csharp title="Deactivating recovery"
 await AmqpConnection.CreateAsync(
-        ConnectionSettingBuilder.Create().RecoveryConfiguration(
-        RecoveryConfiguration.Create().
+        ConnectionSettingsBuilder.Create().RecoveryConfiguration(
+        new RecoveryConfiguration().
         Activated(false)).// deactivate recovery
         Build());
 ```
@@ -2479,11 +2485,11 @@ Connection connection = environment.connectionBuilder()
 <TabItem value="csharp" label="C#">
 
 ```csharp title="Configuring consume affinity on a connection"
-IEnvironment environment = AmqpEnvironment.Create(defaultSettings);
 ConnectionSettings defaultSettings = ConnectionSettingsBuilder.Create().Uris([
     new Uri("amqp://localhost:5672"),
     // ....
 ]).Build();
+IEnvironment environment = AmqpEnvironment.Create(defaultSettings);
 
 // creates a copy from default settings and overrides the Affinity settings
 IConnection connection = await environment.CreateConnectionAsync(

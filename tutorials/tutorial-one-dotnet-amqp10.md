@@ -58,7 +58,7 @@ on behalf of the consumer.
 > dotnet add package RabbitMQ.AMQP.Client
 > ```
 >
-> Runnable sources for this tutorial series are available in the [RabbitMQ tutorials](https://github.com/rabbitmq/rabbitmq-tutorials) repository (`dotnet-amqp` directory) once merged upstream.
+> Runnable sources for this tutorial series are available in the [RabbitMQ tutorials](https://github.com/rabbitmq/rabbitmq-tutorials) repository (`dotnet-amqp` directory).
 
 Now we have the client referenced, we can write some code.
 
@@ -127,7 +127,7 @@ finally
 }
 ```
 
-[Full `Send/Program.cs` source](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/Send/Program.cs) (once merged upstream).
+[Full `Send/Program.cs` source](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/Send/Program.cs).
 
 > #### Sending doesn't work!
 >
@@ -150,7 +150,7 @@ IConsumer consumer = await connection.ConsumerBuilder()
     .Queue("hello")
     .MessageHandler((ctx, message) =>
     {
-        Console.WriteLine($"Received a message: {Encoding.UTF8.GetString(message.Body()!)}");
+        Console.WriteLine($"Received a message: {message.BodyAsString()}");
         ctx.Accept();
         return Task.CompletedTask;
     })
@@ -159,15 +159,15 @@ IConsumer consumer = await connection.ConsumerBuilder()
 
 Use Ctrl+C handling and `Task.Delay(Timeout.Infinite, cts.Token)` to keep the process alive until interrupted.
 
-[Full `Receive/Program.cs` source](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/Receive/Program.cs) (once merged upstream).
+[Full `Receive/Program.cs` source](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet-amqp/Receive/Program.cs).
 
 ### Putting it all together
 
 From the `dotnet-amqp` directory, run the consumer then the publisher:
 
 ```bash
-dotnet run --project Receive/Receive.csproj
-dotnet run --project Send/Send.csproj
+dotnet run -f net8.0 --project Receive/Receive.csproj
+dotnet run -f net8.0 --project Send/Send.csproj
 ```
 
 The consumer will print the message it gets from the publisher via RabbitMQ.

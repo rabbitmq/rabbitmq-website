@@ -67,11 +67,11 @@ ch.exchangeBind("destination", "source", "routingKey");
 
 ## .NET Client Example {#dotnet-example}
 
-Use the `IModel#ExchangeBind` method.
+Use the `IChannel#ExchangeBindAsync` method.
 The following example binds an exchange `"destination"`
 to `"source"` with routing key `"routingKey"`.
 
 ```csharp
-var ch = conn.CreateModel();
-ch.ExchangeBind("destination", "source", "routingKey");
+var ch = await conn.CreateChannelAsync();
+await ch.ExchangeBindAsync("destination", "source", "routingKey");
 ```

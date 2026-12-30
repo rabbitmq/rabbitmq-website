@@ -44,7 +44,7 @@ IResponder responder = await connection.ResponderBuilder()
         string response = "";
         try
         {
-            string message = Encoding.UTF8.GetString(request.Body()!);
+            string message = request.BodyAsString();
             int n = int.Parse(message);
             Console.WriteLine($" [.] fib({message})");
             response += Fib(n);
@@ -77,8 +77,8 @@ The tutorial client requests `fib(0)` through `fib(31)` in a loop, matching the 
 ### Running
 
 ```bash
-dotnet run --project RPCServer/RPCServer.csproj
-dotnet run --project RPCClient/RPCClient.csproj
+dotnet run -f net8.0 --project RPCServer/RPCServer.csproj
+dotnet run -f net8.0 --project RPCClient/RPCClient.csproj
 ```
 
 ### Source

@@ -129,7 +129,7 @@ Then await the `ConnectionFactory.CreateConnectionAsync()` method to open a conn
 Successful and unsuccessful client connection events can be [observed in server logs](/docs/networking#logging).
 
 The following two code snippets connect to a RabbitMQ node using a hostname configured
-using the `hostName` property:
+using the `HostName` property:
 
 ```csharp
 ConnectionFactory factory = new ConnectionFactory();
@@ -144,7 +144,7 @@ IConnection conn = await factory.CreateConnectionAsync();
 
 ```csharp
 ConnectionFactory factory = new ConnectionFactory();
-factory.Uri = new Uri("amqp://user:pass@hostName:port/vhost");
+factory.Uri = new Uri("amqp://user:pass@hostName:5672/vhost");
 
 IConnection conn = await factory.CreateConnectionAsync();
 ```
@@ -157,7 +157,7 @@ reachable endpoint will be used. In case of [connection failures](#recovery), us
 a list of endpoints makes it possible for the application to connect to a different
 node if the original one is down.
 
-To use multiple endpoints, provide a list of `AmqpTcpEndpoint`s to `ConnectionFactory#CreateConnection`.
+To use multiple endpoints, provide a list of `AmqpTcpEndpoint`s to `ConnectionFactory#CreateConnectionAsync`.
 An `AmqpTcpEndpoint` represents a hostname and port pair.
 
 ```csharp
@@ -332,21 +332,21 @@ exchange and a queue, then binds them together.
 
 ```csharp
 await channel.ExchangeDeclareAsync(exchangeName, ExchangeType.Direct);
-await channel.QueueDeclareAsync(queueName, false, false, false, null);
+await channel.QueueDeclareAsync(queueName, true, false, false, null);
 await channel.QueueBindAsync(queueName, exchangeName, routingKey, null);
 ```
 
 This will actively declare the following objects:
 
 * a non-durable, non-autodelete exchange of "direct" type
-* a non-durable, non-autodelete, non-exclusive queue
+* a durable, non-autodelete, non-exclusive queue
 
 The exchange can be customised by using additional parameters.
 The above code then binds the queue to the exchange with the given
 routing key.
 
 Many channel API (`IChannel`) methods are overloaded. The convenient
-short form of `ExchangeDeclare` uses sensible defaults. There are
+short form of `ExchangeDeclareAsync` uses sensible defaults. There are
 also longer forms with more parameters, to let you override these
 defaults as necessary, giving full control where needed.
 
@@ -365,14 +365,14 @@ cannot be used after that. A new channel should be opened. It is common to use o
 channels for passive declarations.
 
 `IChannel#QueueDeclarePassiveAsync` and `IChannel#ExchangeDeclarePassiveAsync` are the
-methods used for passive declaration. The following example demonstrates `IChannel#QueueDeclarePassive`:
+methods used for passive declaration. The following example demonstrates `IChannel#QueueDeclarePassiveAsync`:
 
 ```csharp
 var response = await channel.QueueDeclarePassiveAsync("queue-name");
 // returns the number of messages in Ready state in the queue
-response.MessageCount;
+uint messageCount = response.MessageCount;
 // returns the number of consumers the queue has
-response.ConsumerCount;
+uint consumerCount = response.ConsumerCount;
 ```
 
 `IChannel#ExchangeDeclarePassiveAsync`'s return value contains no useful information. Therefore
@@ -440,7 +440,7 @@ mandatory flag, or specify messages properties:
 byte[] messageBodyBytes = System.Text.Encoding.UTF8.GetBytes("Hello, world!");
 var props = new BasicProperties();
 props.ContentType = "text/plain";
-props.DeliveryMode = 2;
+props.DeliveryMode = DeliveryModes.Persistent;
 await channel.BasicPublishAsync(exchangeName, routingKey,
     mandatory: true, basicProperties: props, body: messageBodyBytes);
 ```
@@ -456,8 +456,8 @@ byte[] messageBodyBytes = System.Text.Encoding.UTF8.GetBytes("Hello, world!");
 
 var props = new BasicProperties();
 props.ContentType = "text/plain";
-props.DeliveryMode = 2;
-props.Headers = new Dictionary<string, object>();
+props.DeliveryMode = DeliveryModes.Persistent;
+props.Headers = new Dictionary<string, object?>();
 props.Headers.Add("latitude",  51.5252949);
 props.Headers.Add("longitude", -0.0905493);
 
@@ -471,7 +471,7 @@ byte[] messageBodyBytes = System.Text.Encoding.UTF8.GetBytes("Hello, world!");
 
 var props = new BasicProperties();
 props.ContentType = "text/plain";
-props.DeliveryMode = 2;
+props.DeliveryMode = DeliveryModes.Persistent;
 props.Expiration = "36000000";
 
 await channel.BasicPublishAsync(exchangeName, routingKey, true, props, messageBodyBytes);
@@ -510,11 +510,11 @@ want to implement the core method
 <code>IAsyncBasicConsumer.HandleBasicDeliverAsync</code>.
 
 More sophisticated consumers will need to implement further methods. In
-particular, `HandleChannelShutdown` traps channel/connection closure. Consumers
-can also implement ` HandleBasicCancelOk` to be notified of cancellations.
+particular, `HandleChannelShutdownAsync` traps channel/connection closure. Consumers
+can also implement `HandleBasicCancelOkAsync` to be notified of cancellations.
 
-The `ConsumerTag` property of `AsyncDefaultBasicConsumer` can be used to
-retrieve the server-generated consumer tag, in cases where none was supplied to
+The `ConsumerTags` property of `AsyncDefaultBasicConsumer` can be used to
+retrieve the server-generated consumer tags, in cases where none was supplied to
 the original <code>IChannel.BasicConsumeAsync</code> call.
 
 You can cancel an active consumer with <code>IChannel.BasicCancelAsync</code>:
@@ -557,7 +557,7 @@ information (properties) and message body can be extracted:
 
 ```csharp
 bool autoAck = false;
-BasicGetResult result = await channel.BasicGetAsync(queueName, autoAck);
+BasicGetResult? result = await channel.BasicGetAsync(queueName, autoAck);
 if (result == null) {
     // No message available at this time.
 } else {
@@ -587,46 +587,17 @@ There is a number of concurrency-related topics for a library user to consider.
 
 ### Sharing Channels Between Threads {#concurrency-channel-sharing}
 
-`IChannel` instance usage by more than one thread simultaneously should be
-avoided. Application code should maintain a clear notion of thread ownership
-for `IChannel` instances.
+An `IChannel` instance can be used by multiple threads or tasks concurrently.
 
-This is a **hard requirement for publishers**: sharing a channel (an `IChannel`
-instance) for concurrent publishing will lead to incorrect frame interleaving
-at the protocol level. Channel instances **must not be shared** by threads that
-publish on them.
+Concurrent `IChannel.BasicPublishAsync` calls do not interleave frames on the wire: all frames of a message are queued to the socket writer as a single unit. With [publisher confirms](/docs/confirms#publisher-confirms) enabled, sequence number assignment and the write happen under a per-channel lock, so sequence numbers match the order in which messages are sent.
 
-If more than one thread needs to access a particular `IChannel` instances, the
-application should enforce mutual exclusion. One way of achieving this is for
-all users of an `IChannel` to `lock` the instance itself:
+Methods that wait for a response from RabbitMQ, such as `IChannel.QueueDeclareAsync` or `IChannel.BasicQosAsync`, are serialised per channel: concurrent callers wait for each other.
 
-```csharp
-IChannel ch = RetrieveSomeSharedIChannelInstance();
-await _channelSemaphore.WaitAsync();
-try
-{
-  ch.BasicPublishAsync(...);
-}
-finally
-{
-  _channelSemaphore.Release();
-}
-```
+Applications that share a channel must still account for the following:
 
-Symptoms of incorrect serialisation of `IChannel` operations include, but are
-not limited to:
-
- * [connection-level exceptions](/docs/connections#error-handling) due to invalid frame
-   interleaving on the wire. RabbitMQ [server logs](/docs/logging) will
-   contain unexpected frame errors in such scenario.
- * Pipelining and continuation exceptions thrown by the client
-
-Consumption that involve sharing a channel between threads should be avoided
-when possible but can be done safely.
-
-Consumers that can be multi-threaded or use a thread pool internally, including TPL-based
-consumers, must use mutual exclusion of [acknowledgements](/docs/confirms) operations
-on a shared channel.
+ * Concurrent publishes have no defined order relative to each other.
+ * A channel-level exception, for example publishing to an exchange that does not exist, closes the channel for every thread or task using it.
+ * Consumers that acknowledge from multiple tasks must not use `multiple = true`: it can acknowledge deliveries another task is still processing, or lead to a [double acknowledgement](/docs/confirms#consumer-acks-double-acking).
 
 
 ### Per-Connection Task Use {#concurrency-thread-usage}
@@ -658,7 +629,7 @@ the application is in any callback the application registers with the
 library. Such callbacks include:
 
 * any `IAsyncBasicConsumer` method
-* the `BasicReturn` event on `IChannel`
+* the `BasicReturnAsync` event on `IChannel`
 * any of the various shutdown events on `IConnection`, `IChannel` etc.
 
 
@@ -666,7 +637,7 @@ library. Such callbacks include:
 
 #### Is Consumer Operation Dispatch Concurrent?
 
-`IAsyncBasicConsumer` callbacks are invoked sequantially (with a concurrency
+`IAsyncBasicConsumer` callbacks are invoked sequentially (with a concurrency
 degree of one) by default.
 
 For concurrent dispatch of inbound consumer deliveries, set [`ConnectionFactory.ConsumerDispatchConcurrency`](https://rabbitmq.github.io/rabbitmq-dotnet-client/api/RabbitMQ.Client.ConnectionFactory.html#RabbitMQ_Client_ConnectionFactory_ConsumerDispatchConcurrency)
@@ -715,16 +686,17 @@ set, but cannot be delivered, the broker will return it to the sending
 client (via a <code>basic.return</code> AMQP 0-9-1 command).
 
 To be notified of such returns, clients can subscribe to the
-<code>IChannel.BasicReturn</code> event. If there are no listeners attached to the
+<code>IChannel.BasicReturnAsync</code> event. If there are no listeners attached to the
 event, then returned messages will be silently dropped.
 
 ```csharp
-channel.BasicReturn += (sender, ea) => {
-    ...
+channel.BasicReturnAsync += (sender, ea) => {
+    // inspect ea.ReplyCode, ea.ReplyText, ea.RoutingKey, ea.BasicProperties and ea.Body
+    return Task.CompletedTask;
 };
 ```
 
-The `BasicReturn` event will fire, for example, if the client
+The `BasicReturnAsync` event will fire, for example, if the client
 publishes a message with the "mandatory" flag set to an exchange of
 "direct" type which is not bound to a queue.
 
@@ -756,8 +728,8 @@ connection failure:
   * Recover all bindings
   * Recover all consumers
 
-To enable automatic connection recovery, set
-<code>ConnectionFactory.AutomaticRecoveryEnabled</code> to true:
+Automatic connection recovery is enabled by default. It is controlled by
+<code>ConnectionFactory.AutomaticRecoveryEnabled</code>:
 
 ```csharp
 ConnectionFactory factory = new ConnectionFactory();
@@ -799,13 +771,13 @@ ConnectionFactory factory = new ConnectionFactory();
 
 try {
   IConnection conn = await factory.CreateConnectionAsync();
-} catch (RabbitMQ.Client.Exceptions.BrokerUnreachableException e) {
+} catch (RabbitMQ.Client.Exceptions.BrokerUnreachableException) {
   await Task.Delay(5000);
   // apply retry logic
 }
 ```
 
-When a connection is closed by the application via the <code>Connection.CloseAsync</code> method,
+When a connection is closed by the application via the <code>IConnection.CloseAsync</code> method,
 connection recovery will not be initiated.
 
 Channel-level exceptions will not trigger any kind of recovery as they usually
@@ -927,8 +899,8 @@ authorising the connection and granting access to the requested virtual host.
 using RabbitMQ.Client.OAuth2;
 
 var tokenEndpointUri = new Uri("http://somedomain.com/token");
-var oAuth2Client = new OAuth2ClientBuilder("client_id", "client_secret", tokenEndpointUri).Build();
-ICredentialsProvider credentialProvider = new OAuth2ClientCredentialsProvider("prod-uaa-1", oAuth2Client);
+var oAuth2Client = await new OAuth2ClientBuilder("client_id", "client_secret", tokenEndpointUri).BuildAsync();
+ICredentialsProvider credentialsProvider = new OAuth2ClientCredentialsProvider("prod-uaa-1", oAuth2Client);
 
 var connectionFactory = new ConnectionFactory
 {
@@ -945,7 +917,7 @@ HttpClientHandler httpClientHandler = buildHttpClientHandlerWithTLSEnabled();
 
 var tokenEndpointUri = new Uri("https://somedomain.com/token");
 
-var oAuth2ClientBuilder = new OAuth2ClientBuilder("client_id", "client_secret", tokenEndpointUri)
+var oAuth2ClientBuilder = new OAuth2ClientBuilder("client_id", "client_secret", tokenEndpointUri);
 oAuth2ClientBuilder.SetHttpClientHandler(httpClientHandler);
 var oAuth2Client = await oAuth2ClientBuilder.BuildAsync();
 
@@ -959,9 +931,9 @@ var connection = await connectionFactory.CreateConnectionAsync();
 ```
 
 Note: In case your Authorization server requires extra request parameters
-beyond what the specification requires, you can add `<key, value>` pairs to a
-`Dictionary` and passing it to the `OAuth2ClientCredentialsProvider`
-constructor rather than an `EMPTY` one as shown above.
+beyond what the specification requires, you can add them with
+`OAuth2ClientBuilder.AddRequestParameter(param, value)` before calling
+`OAuth2ClientBuilder.BuildAsync`.
 
 
 ### Refreshing the Token {#oauth2-refreshing-token}

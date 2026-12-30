@@ -239,14 +239,15 @@ IConsumer consumer = await connection.ConsumerBuilder()
     .FilterValues(["invoices", "orders"])
     .FilterMatchUnfiltered(true)
     .Builder()
-    .MessageHandler(async (context, message) => {
-        string filterValue = (string)message.Annotation("x-stream-filter-value");
-        // This filter will be evaluted client-side per message (Stage 3).
-        if (filterValue.Equals("invoices")|| filterValue.Equals("orders"))
+    .MessageHandler((context, message) => {
+        string? filterValue = (string?)message.Annotation("x-stream-filter-value");
+        // This filter will be evaluated client-side per message (Stage 3).
+        if (filterValue == "invoices" || filterValue == "orders")
         {
             // message processing
         }
         context.Accept();
+        return Task.CompletedTask;
     }
 ).BuildAndStartAsync();
 ```
@@ -513,6 +514,8 @@ IConsumer consumer = await connection.ConsumerBuilder().Queue("my-queue").
     MessageHandler((context, message) =>
         {
             // process the messages
+            context.Accept();
+            return Task.CompletedTask;
         }
     ).Stream().Offset(StreamOffsetSpecification.First).Filter()
     .UserId("John"u8.ToArray())
@@ -839,12 +842,13 @@ IConsumer consumer = await connection.ConsumerBuilder().Queue("my-queue").
     MessageHandler((context, message) =>
         {
             // process the messages
+            context.Accept();
+            return Task.CompletedTask;
         }
     ).Stream().Offset(StreamOffsetSpecification.First).Filter()
-      .Sql("properties.user_id = 'John' AND" 
+      .Sql("properties.user_id = 'John' AND "
          + "properties.subject LIKE 'Order%' AND region = 'emea'")
       .Stream().Builder()
-    .Stream().Builder()
     .BuildAndStartAsync();
 ```
 </TabItem>
@@ -1004,7 +1008,10 @@ Consumer consumer = connection.consumerBuilder()
 ```csharp
 IConsumer consumer = await connection.ConsumerBuilder().Queue("my-queue").
     MessageHandler((context, message) =>
+    {
     // message processing
+    context.Accept();
+    return Task.CompletedTask;
     }).Stream().Offset(StreamOffsetSpecification.First)
     // This Bloom filter will be evaluated server-side per chunk (Stage 1). 
     .FilterValues("order.created")
@@ -1020,7 +1027,7 @@ IConsumer consumer = await connection.ConsumerBuilder().Queue("my-queue").
 </TabItem>
 
 <TabItem value="go" label="Go">
-```csharp
+```go
 consumer, err := amqpConnection.NewConsumer(context.Background(), "my-queue",
     &rmq.StreamConsumerOptions{
         Offset: &rmq.OffsetFirst{},

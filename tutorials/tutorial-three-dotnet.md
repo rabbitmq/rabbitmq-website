@@ -214,7 +214,7 @@ https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/ReceiveLogs/Rece
 ```
 
 Follow the setup instructions from [tutorial one](./tutorial-one-dotnet) to
-generate the `EmitLogs` and `ReceiveLogs` projects.
+generate the `EmitLog` and `ReceiveLogs` projects.
 
 If you want to save logs to a file, just open a console and type:
 

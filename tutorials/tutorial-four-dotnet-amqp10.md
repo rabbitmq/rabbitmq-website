@@ -65,8 +65,8 @@ The handler can read the effective routing key from message annotations (see `Re
 ### Running
 
 ```bash
-dotnet run --project ReceiveLogsDirect/ReceiveLogsDirect.csproj warning error
-dotnet run --project EmitLogDirect/EmitLogDirect.csproj warning "Run. Run. Or it will explode."
+dotnet run -f net8.0 --project ReceiveLogsDirect/ReceiveLogsDirect.csproj warning error
+dotnet run -f net8.0 --project EmitLogDirect/EmitLogDirect.csproj warning "Run. Run. Or it will explode."
 ```
 
 ### Source

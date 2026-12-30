@@ -110,7 +110,7 @@ publishing:
 
 ```csharp
 var sequenceNumber = await channel.GetNextPublishSequenceNumberAsync();
-await channel.BasicPublishAsync(exchange, queue, properties, body);
+await channel.BasicPublishAsync(exchange, queue, mandatory: true, basicProperties: properties, body: body);
 ```
 
 A performant way to correlate messages with sequence numbers is to use a
@@ -171,10 +171,11 @@ case of error, but can be involved to implement correctly.
 ## Putting It All Together
 
 The [`PublisherConfirms.cs`](https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/PublisherConfirms/PublisherConfirms.cs)
-class contains code for the techniques we covered. We can compile it, execute it as-is and
+file contains code for the techniques we covered. We can compile it, execute it as-is and
 see how each of them performs:
 
 ```shell
+cd PublisherConfirms
 dotnet run
 # => 11/6/2024 10:36:22 AM [INFO] publishing 50,000 messages and handling confirms per-message
 # => 11/6/2024 10:36:28 AM [INFO] published 50,000 messages individually in 5,699 ms
@@ -200,12 +201,12 @@ on the same machine in production. `PublisherConfirms.cs` can easily be changed
 to use a non-local node:
 
 ```csharp
-private static Task<IConnection> CreateConnection()
+Task<IConnection> CreateConnectionAsync()
 {
     var factory = new ConnectionFactory
     {
         HostName = "remote-host",
-        UserName = "remote-host",
+        UserName = "remote-user",
         Password = "remote-password"
     };
 

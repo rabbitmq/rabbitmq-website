@@ -135,9 +135,9 @@ channel.queueDeclare("myqueue", false, false, false, args);
 The same example in C#:
 
 ```csharp
-var args = new Dictionary<string, object>();
+var args = new Dictionary<string, object?>();
 args.Add("x-message-ttl", 60000);
-model.QueueDeclare("myqueue", false, false, false, args);
+await channel.QueueDeclareAsync("myqueue", true, false, false, args);
 ```
 
 It is possible to apply a message TTL policy to a queue which already
@@ -187,14 +187,13 @@ The same example in C#:
 ```csharp
 byte[] messageBodyBytes = System.Text.Encoding.UTF8.GetBytes("Hello, world!");
 
-IBasicProperties props = model.CreateBasicProperties();
+var props = new BasicProperties();
 props.ContentType = "text/plain";
-props.DeliveryMode = 2;
+props.DeliveryMode = DeliveryModes.Persistent;
 props.Expiration = "60000";
 
-model.BasicPublish(exchangeName,
-                   routingKey, props,
-                   messageBodyBytes);
+await channel.BasicPublishAsync(exchangeName, routingKey,
+    mandatory: false, basicProperties: props, body: messageBodyBytes);
 ```
 
 

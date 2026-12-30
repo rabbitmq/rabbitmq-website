@@ -201,21 +201,21 @@ channel.basicConsume(queueName, autoAck, "a-consumer-tag",
      });
 ```
 
-In .NET client the methods are `IModel#BasicAck` and `IModel#BasicNack`, respectively.
+In .NET client the methods are `IChannel#BasicAckAsync` and `IChannel#BasicNackAsync`, respectively.
 Here's an example that demonstrates a positive acknowledgement with that client:
 
 ```csharp
-// this example assumes an existing channel (IModel) instance
+// this example assumes an existing channel (IChannel) instance
 
-var consumer = new EventingBasicConsumer(channel);
-consumer.Received += (ch, ea) =>
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (ch, ea) =>
                 {
                     var body = ea.Body.ToArray();
                     // positively acknowledge a single delivery, the message will
                     // be discarded
-                    channel.BasicAck(ea.DeliveryTag, false);
+                    await channel.BasicAckAsync(ea.DeliveryTag, false);
                 };
-String consumerTag = channel.BasicConsume(queueName, false, consumer);
+string consumerTag = await channel.BasicConsumeAsync(queueName, false, consumer);
 ```
 
 ### Acknowledging Multiple Deliveries at Once {#consumer-acks-multiple-parameter}
@@ -262,17 +262,17 @@ channel.basicConsume(queueName, autoAck, "a-consumer-tag",
 The idea is very much the same with the .NET client:
 
 ```csharp
-// this example assumes an existing channel (IModel) instance
+// this example assumes an existing channel (IChannel) instance
 
-var consumer = new EventingBasicConsumer(channel);
-consumer.Received += (ch, ea) =>
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (ch, ea) =>
                 {
                     var body = ea.Body.ToArray();
                     // positively acknowledge all deliveries up to
                     // this delivery tag
-                    channel.BasicAck(ea.DeliveryTag, true);
+                    await channel.BasicAckAsync(ea.DeliveryTag, true);
                 };
-String consumerTag = channel.BasicConsume(queueName, false, consumer);
+string consumerTag = await channel.BasicConsumeAsync(queueName, false, consumer);
 ```
 
 ### Negative Acknowledgement and Requeuing of Deliveries {#consumer-nacks-requeue}
@@ -334,34 +334,34 @@ channel.basicConsume(queueName, autoAck, "a-consumer-tag",
      });
 ```
 
-In .NET client the methods are `IModel#BasicReject` and `IModel#BasicNack`,
+In .NET client the methods are `IChannel#BasicRejectAsync` and `IChannel#BasicNackAsync`,
 respectively:
 
 ```csharp
-// this example assumes an existing channel (IModel) instance
+// this example assumes an existing channel (IChannel) instance
 
-var consumer = new EventingBasicConsumer(channel);
-consumer.Received += (ch, ea) =>
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (ch, ea) =>
                 {
                     var body = ea.Body.ToArray();
                     // negatively acknowledge, the message will
                     // be discarded
-                    channel.BasicReject(ea.DeliveryTag, false);
+                    await channel.BasicRejectAsync(ea.DeliveryTag, false);
                 };
-String consumerTag = channel.BasicConsume(queueName, false, consumer);
+string consumerTag = await channel.BasicConsumeAsync(queueName, false, consumer);
 ```
 
 ```csharp
-// this example assumes an existing channel (IModel) instance
+// this example assumes an existing channel (IChannel) instance
 
-var consumer = new EventingBasicConsumer(channel);
-consumer.Received += (ch, ea) =>
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (ch, ea) =>
                 {
                     var body = ea.Body.ToArray();
                     // requeue the delivery
-                    channel.BasicReject(ea.DeliveryTag, true);
+                    await channel.BasicRejectAsync(ea.DeliveryTag, true);
                 };
-String consumerTag = channel.BasicConsume(queueName, false, consumer);
+string consumerTag = await channel.BasicConsumeAsync(queueName, false, consumer);
 ```
 
 When a message is requeued, it will be placed to its original
@@ -411,17 +411,17 @@ channel.basicConsume(queueName, autoAck, "a-consumer-tag",
 Things work very similarly with .NET client:
 
 ```csharp
-// this example assumes an existing channel (IModel) instance
+// this example assumes an existing channel (IChannel) instance
 
-var consumer = new EventingBasicConsumer(channel);
-consumer.Received += (ch, ea) =>
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (ch, ea) =>
                 {
                     var body = ea.Body.ToArray();
                     // requeue all unacknowledged deliveries up to
                     // this delivery tag
-                    channel.BasicNack(ea.DeliveryTag, true, true);
+                    await channel.BasicNackAsync(ea.DeliveryTag, true, true);
                 };
-String consumerTag = channel.BasicConsume(queueName, false, consumer);
+string consumerTag = await channel.BasicConsumeAsync(queueName, false, consumer);
 ```
 
 ### Channel Prefetch Setting (QoS) {#channel-qos-prefetch}
