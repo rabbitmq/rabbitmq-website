@@ -126,10 +126,13 @@ https://github.com/rabbitmq/rabbitmq-tutorials/blob/main/dotnet/PublisherConfirm
 ```
 
 The previous sample contains a callback that cleans the linked list when
-confirms, nacks or returns arrive. Note this callback handles both single and
-multiple confirms. The callback for nack-ed or returned messages issues a
-warning. It then re-uses the previous callback to clean the linked list of
-outstanding confirms.
+confirms or nacks arrive. Note this callback handles both single and
+multiple confirms. The callback for nack-ed messages issues a warning. It then
+re-uses the previous callback to clean the linked list of outstanding confirms.
+The callback for returned messages only issues a warning: the broker also
+confirms a returned message, so the ack callback cleans it up. Each message
+carries its sequence number in the `Constants.PublishSequenceNumberHeader`
+header, so the warning can name the returned message.
 
 To sum up, handling publisher confirms asynchronously usually requires the
 following steps:
@@ -182,13 +185,13 @@ dotnet run
 # => 11/6/2024 10:36:28 AM [INFO] publishing 50,000 messages and handling confirms in batches
 # => 11/6/2024 10:36:29 AM [INFO] published 50,000 messages in batch in 1,085 ms
 # => 11/6/2024 10:36:29 AM [INFO] publishing 50,000 messages and handling confirms asynchronously
-# => 11/6/2024 10:36:29 AM [WARNING] message sequence number 50000 has been basic.return-ed
-# => 11/6/2024 10:36:29 AM [WARNING] message sequence number 50000 has been basic.return-ed
-# => 11/6/2024 10:36:29 AM [WARNING] message sequence number 50000 has been basic.return-ed
+# => 11/6/2024 10:36:29 AM [WARNING] message sequence number 1 has been basic.return-ed
+# => 11/6/2024 10:36:29 AM [WARNING] message sequence number 1001 has been basic.return-ed
+# => 11/6/2024 10:36:29 AM [WARNING] message sequence number 2001 has been basic.return-ed
 # => ...
 # => ...
 # => ...
-# => 11/6/2024 10:36:30 AM [WARNING] message sequence number 50000 has been basic.return-ed
+# => 11/6/2024 10:36:30 AM [WARNING] message sequence number 49001 has been basic.return-ed
 # => 11/6/2024 10:36:30 AM [INFO] published 50,000 messages and handled confirm asynchronously 878 ms
 ```
 
