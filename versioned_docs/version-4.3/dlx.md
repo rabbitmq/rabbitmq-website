@@ -221,7 +221,7 @@ channel.exchangeDeclare("some.exchange.name", "direct");
 // Important: prefer using policies over hardcoded x-arguments
 Map<String, Object> args = new HashMap<String, Object>();
 args.put("x-dead-letter-exchange", "some.exchange.name");
-channel.queueDeclare("myqueue", false, false, false, args);
+channel.queueDeclare("myqueue", true, false, false, args);
 ```
 
 The above code declares a new exchange called

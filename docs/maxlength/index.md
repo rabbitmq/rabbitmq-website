@@ -193,7 +193,7 @@ of 10 messages:
 ```java
 Map<String, Object> args = new HashMap<String, Object>();
 args.put("x-max-length", 10);
-channel.queueDeclare("myqueue", false, false, false, args);
+channel.queueDeclare("myqueue", true, false, false, args);
 ```
 
 
