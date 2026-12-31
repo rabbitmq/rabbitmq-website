@@ -721,8 +721,8 @@ RabbitMQ’s AMQP 1.0 clients support token refresh in
 [.NET](https://github.com/rabbitmq/rabbitmq-amqp-dotnet-client), and
 [Erlang](https://github.com/rabbitmq/rabbitmq-server/tree/main/deps/rabbitmq_amqp_client).
 
-For AMQP 0.9.1, when a token expires on an existing connection, the broker refuses further
-operations after a limited time, but does not disconnect the client. To refresh the token, the
+For AMQP 0.9.1, when a token expires on an existing connection, the broker closes
+the connection. To refresh the token, the
 client can use the AMQP 0.9.1 [update-secret](./extensions) protocol method if supported by the
 client. For an example, see the
 [Java client documentation](/client-libraries/java-api-guide#oauth2-refreshing-token). If the client
