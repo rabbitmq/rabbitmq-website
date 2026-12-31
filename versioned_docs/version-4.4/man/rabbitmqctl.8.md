@@ -233,7 +233,7 @@ returns a non-zero exit code if the RabbitMQ node is not running
 #### <code class="Cm">force_boot</code> {#force_boot}
         </dt>
         <dd>
-          <p class="Pp">This command is unsupported with Khepri. See the <a class="Lk" href="../metadata-store/failure-recovery">metadata store recovery guide</a>.</p>
+          <p class="Pp">This command is unsupported with Khepri. See the <a class="Lk" href="https://www.rabbitmq.com/docs/metadata-store/failure-recovery">metadata store recovery guide</a>.</p>
         </dd>
         <dt >
 #### <code class="Cm">force_reset</code> {#force_reset}
@@ -802,6 +802,10 @@ returns a non-zero exit code if the RabbitMQ node is not running
             </dt>
             <dd>The issuer of the peer's SSL certificate, in RFC4514 form.</dd>
             <dt >
+#### <code class="Cm">peer_cert_serial_number</code> {#peer_cert_serial_number}
+            </dt>
+            <dd>The serial number of the peer's SSL certificate, in hexadecimal form.</dd>
+            <dt >
 #### <code class="Cm">peer_cert_validity</code> {#peer_cert_validity}
             </dt>
             <dd>The period for which the peer's SSL certificate is valid.</dd>
@@ -1172,7 +1176,7 @@ fanout
           </div>
         </dd>
         <dt >
-#### <code class="Cm">list_unresponsive_queues</code> [<code class="Fl">--local</code>] [<code class="Fl">--queue-timeout</code> <var class="Ar">milliseconds</var>] [<var class="Ar">queueinfoitem ...</var>] [<code class="Fl">--no-table-headers</code>] {#list_unresponsive_queues}
+#### <code class="Cm">list_unresponsive_queues</code> [<code class="Fl">--local</code>] [<code class="Fl">--queue-timeout</code> <var class="Ar">seconds</var>] [<var class="Ar">queueinfoitem ...</var>] [<code class="Fl">--no-table-headers</code>] {#list_unresponsive_queues}
         </dt>
         <dd>
           <p class="Pp">Tests queue leader replicas to respond within the given timeout. Lists those that did not respond in time.</p>
@@ -1223,6 +1227,7 @@ fanout
             <dd>Queue type, one of: quorum, stream, classic.</dd>
           </dl>
           <p class="Pp">For example, this command lists only those unresponsive queues whose leader replica is hosted on the target node.</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmqctl list_unresponsive_queues --local name</code>
           </div>
@@ -1246,17 +1251,6 @@ fanout
           <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmqctl report &gt; server_report.txt</code>
-          </div>
-        </dd>
-        <dt >
-#### <code class="Cm">schema_info</code> [<code class="Fl">--no-table-headers</code>] [<var class="Ar">column ...</var>] {#schema_info}
-        </dt>
-        <dd>
-          <p class="Pp">Lists schema database tables and their properties</p>
-          <p class="Pp">For example, this command lists the table names and their active replicas:</p>
-          <p class="Pp"></p>
-          <div class="Bd Bd-indent lang-bash">
-            <code class="Li">rabbitmqctl schema_info name active_replicas</code>
           </div>
         </dd>
         <dt >
@@ -1805,6 +1799,7 @@ none
           </ul>
 
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmqctl set_log_level debug</code>
           </div>
@@ -1828,30 +1823,47 @@ none
               The new memory limit at which flow control is triggered, expressed in bytes as an integer number greater than or equal to 0 or as a string with memory unit symbol(e.g. 512M or 1G). Available unit symbols are:
               <dl class="Bl-tag">
                 <dt >
-#### <code class="Cm">k</code>, <code class="Cm">kiB</code> {#k}
-                </dt>
-                <dd>kibibytes (2^10 bytes)</dd>
-                <dt >
-#### <code class="Cm">M</code>, <code class="Cm">MiB</code> {#M}
-                </dt>
-                <dd>mebibytes (2^20 bytes)</dd>
-                <dt >
-#### <code class="Cm">G</code>, <code class="Cm">GiB</code> {#G}
-                </dt>
-                <dd>gibibytes (2^30 bytes)</dd>
-                <dt >
-#### <code class="Cm">kB</code> {#kB}
+#### <code class="Cm">k</code>, <code class="Cm">kB</code> {#k}
                 </dt>
                 <dd>kilobytes (10^3 bytes)</dd>
                 <dt >
-#### <code class="Cm">MB</code> {#MB}
+#### <code class="Cm">M</code>, <code class="Cm">MB</code> {#M}
                 </dt>
                 <dd>megabytes (10^6 bytes)</dd>
                 <dt >
-#### <code class="Cm">GB</code> {#GB}
+#### <code class="Cm">G</code>, <code class="Cm">GB</code> {#G}
                 </dt>
                 <dd>gigabytes (10^9 bytes)</dd>
+                <dt >
+#### <code class="Cm">T</code>, <code class="Cm">TB</code> {#T}
+                </dt>
+                <dd>terabytes (10^12 bytes)</dd>
+                <dt >
+#### <code class="Cm">P</code>, <code class="Cm">PB</code> {#P}
+                </dt>
+                <dd>petabytes (10^15 bytes)</dd>
+                <dt >
+#### <code class="Cm">Ki</code>, <code class="Cm">KiB</code> {#Ki}
+                </dt>
+                <dd>kibibytes (2^10 bytes)</dd>
+                <dt >
+#### <code class="Cm">Mi</code>, <code class="Cm">MiB</code> {#Mi}
+                </dt>
+                <dd>mebibytes (2^20 bytes)</dd>
+                <dt >
+#### <code class="Cm">Gi</code>, <code class="Cm">GiB</code> {#Gi}
+                </dt>
+                <dd>gibibytes (2^30 bytes)</dd>
+                <dt >
+#### <code class="Cm">Ti</code>, <code class="Cm">TiB</code> {#Ti}
+                </dt>
+                <dd>tebibytes (2^40 bytes)</dd>
+                <dt >
+#### <code class="Cm">Pi</code>, <code class="Cm">PiB</code> {#Pi}
+                </dt>
+                <dd>pebibytes (2^50 bytes)</dd>
               </dl>
+              <p class="Pp">Unit symbols are case-insensitive.</p>
             </dd>
           </dl>
         </dd>
@@ -1866,10 +1878,12 @@ none
         <dd>
           <p class="Pp">Enables a feature flag on the target node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmqctl enable_feature_flag restart_streams</code>
           </div>
           <p class="Pp">You can also enable all feature flags by specifying "all":</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmqctl enable_feature_flag all</code>
           </div>
@@ -1902,6 +1916,7 @@ doc_url
           </ul>
 
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmqctl list_feature_flags name state</code>
           </div>
@@ -2155,6 +2170,10 @@ closed
 #### <code class="Cm">peer_cert_issuer</code> {#peer_cert_issuer~2}
             </dt>
             <dd>The issuer of the peer's SSL certificate, in RFC4514 form.</dd>
+            <dt >
+#### <code class="Cm">peer_cert_serial_number</code> {#peer_cert_serial_number~2}
+            </dt>
+            <dd>The serial number of the peer's SSL certificate, in hexadecimal form.</dd>
             <dt >
 #### <code class="Cm">peer_cert_validity</code> {#peer_cert_validity~2}
             </dt>

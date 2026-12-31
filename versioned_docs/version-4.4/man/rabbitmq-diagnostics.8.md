@@ -16,7 +16,6 @@
 ## DESCRIPTION {#DESCRIPTION}
     <p class="Pp"><code class="Nm">rabbitmq-diagnostics</code> is a command line tool that provides commands used for diagnostics, monitoring and health checks of RabbitMQ nodes. See the <a class="Lk" href="https://www.rabbitmq.com/docs">RabbitMQ documentation guides</a> to learn more about RabbitMQ diagnostics, monitoring and health checks.</p>
     <p class="Pp"><code class="Nm">rabbitmq-diagnostics</code> allows the operator to inspect node and cluster state. A number of health checks are available to be used interactively and by monitoring tools.</p>
-    <p class="Pp"></p>
     <p class="Pp">By default if it is not possible to connect to and authenticate with the target node (for example if it is stopped), the operation will fail. To learn more, see the <a class="Lk" href="https://www.rabbitmq.com/docs/monitoring">RabbitMQ Monitoring guide</a></p>
   </section>
   <section class="Sh">
@@ -84,7 +83,6 @@
           <p class="Pp">Displays CLI tools version</p>
         </dd>
       </dl>
-      <dl class="Bl-tag"></dl>
     </section>
     <section class="Ss">
 ### Nodes {#Nodes}
@@ -164,6 +162,7 @@
           <p class="Pp">Lists resource alarms, if any, in the cluster.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/alarms">RabbitMQ Resource Alarms guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics alarms</code>
           </div>
@@ -186,6 +185,7 @@
           <p class="Pp">Health check that fails (returns with a non-zero code) if there are alarms in effect on any of the cluster nodes.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/alarms">RabbitMQ Resource Alarms guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_alarms</code>
           </div>
@@ -211,6 +211,7 @@ years
           </ul>
 
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_certificate_expiration --unit weeks --within 6</code>
           </div>
@@ -222,6 +223,7 @@ years
           <p class="Pp">Health check that fails (returns with a non-zero code) if there are alarms in effect on the target node.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/alarms">RabbitMQ Resource Alarms guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_local_alarms</code>
           </div>
@@ -234,6 +236,7 @@ years
           <p class="Pp">The check only validates if a new TCP connection is accepted. It does not perform messaging protocol handshake or authenticate.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/networking">RabbitMQ Networking guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_port_connectivity</code>
           </div>
@@ -245,6 +248,7 @@ years
           <p class="Pp">Health check that fails (returns with a non-zero code) if the target node is not listening on the specified port (there is no listener that uses that port).</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/networking">RabbitMQ Networking guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_port_listener 5672</code>
           </div>
@@ -256,6 +260,7 @@ years
           <p class="Pp">Health check that fails (returns with a non-zero code) if the target node does not have a listener for the specified protocol.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/networking">RabbitMQ Networking guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_protocol_listener mqtt</code>
           </div>
@@ -267,6 +272,7 @@ years
           <p class="Pp">Health check that fails (returns with a non-zero code) if the RabbitMQ application is not running on the target node.</p>
           <p class="Pp">If <code class="Cm">rabbitmqctl(8)</code> was used to stop the application, this check will fail.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_running</code>
           </div>
@@ -277,6 +283,7 @@ years
         <dd>
           <p class="Pp">Health check that checks if all vhosts are running in the target node</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics check_virtual_hosts --timeout 60</code>
           </div>
@@ -287,6 +294,7 @@ years
         <dd>
           <p class="Pp">Lists cipher suites enabled by default. To list all available cipher suites, add the --all argument.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics cipher_suites --format openssl --all</code>
           </div>
@@ -297,16 +305,18 @@ years
         <dd>
           <p class="Pp">Displays target node's command-line arguments and flags as reported by the runtime.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics command_line_arguments -n rabbit@hostname</code>
           </div>
         </dd>
         <dt >
-#### <code class="Cm">consume_event_stream</code> [<code class="Fl">--duration</code> <var class="Ar">seconds</var> | <code class="Fl">-d</code> <var class="Ar">seconds</var>] [<code class="Fl">--pattern</code> <var class="Ar">pattern</var>] [<code class="Fl">--timeout</code> <var class="Ar">milliseconds</var>] {#consume_event_stream}
+#### <code class="Cm">consume_event_stream</code> [<code class="Fl">--duration</code> <var class="Ar">seconds</var> | <code class="Fl">-d</code> <var class="Ar">seconds</var>] [<code class="Fl">--pattern</code> <var class="Ar">pattern</var>] [<code class="Fl">--timeout</code> <var class="Ar">seconds</var>] {#consume_event_stream}
         </dt>
         <dd>
           <p class="Pp">Streams internal events from a running node. Output is jq-compatible.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics consume_event_stream -n rabbit@hostname --duration 20 --pattern queue_.*</code>
           </div>
@@ -318,6 +328,7 @@ years
           <p class="Pp">Runs a peer discovery on the target node and prints the discovered nodes, if any.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/cluster-formation">RabbitMQ Cluster Formation guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics discover_peers --timeout 60</code>
           </div>
@@ -326,7 +337,7 @@ years
 #### <code class="Cm">environment</code> {#environment}
         </dt>
         <dd>
-          See <code class="Cm">environment</code> in <a class="Xr" href="rabbitmqctl.8">rabbitmqctl(8)</a>
+          <p class="Pp">See <code class="Cm">environment</code> in <a class="Xr" href="rabbitmqctl.8">rabbitmqctl(8)</a></p>
         </dd>
         <dt >
 #### <code class="Cm">erlang_cookie_hash</code> {#erlang_cookie_hash}
@@ -335,6 +346,7 @@ years
           <p class="Pp">Outputs a hashed value of the shared secret used by the target node to authenticate CLI tools and peers. The value can be compared with the hash found in error messages of CLI tools.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/clustering#erlang-cookie">RabbitMQ Clustering guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics erlang_cookie_hash -q</code>
           </div>
@@ -345,6 +357,7 @@ years
         <dd>
           <p class="Pp">Reports target node's Erlang/OTP version.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics erlang_version -q</code>
           </div>
@@ -355,6 +368,7 @@ years
         <dd>
           <p class="Pp">Reports if RabbitMQ application is currently booting (not booted/running or stopped) on the target node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics is_booting</code>
           </div>
@@ -365,6 +379,7 @@ years
         <dd>
           <p class="Pp">Reports if RabbitMQ application is fully booted and running (that is, not stopped) on the target node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics is_running</code>
           </div>
@@ -418,7 +433,7 @@ years
           <p class="Pp">See <code class="Cm">list_queues</code> in <a class="Xr" href="rabbitmqctl.8">rabbitmqctl(8)</a></p>
         </dd>
         <dt >
-#### <code class="Cm">list_unresponsive_queues</code> [<code class="Fl">--local</code>] [<code class="Fl">--queue-timeout</code> <var class="Ar">milliseconds</var>] [<var class="Ar">column ...</var>] [<code class="Fl">--no-table-headers</code>] {#list_unresponsive_queues}
+#### <code class="Cm">list_unresponsive_queues</code> [<code class="Fl">--local</code>] [<code class="Fl">--queue-timeout</code> <var class="Ar">seconds</var>] [<var class="Ar">column ...</var>] [<code class="Fl">--no-table-headers</code>] {#list_unresponsive_queues}
         </dt>
         <dd>
           <p class="Pp">See <code class="Cm">list_unresponsive_queues</code> in <a class="Xr" href="rabbitmqctl.8">rabbitmqctl(8)</a></p>
@@ -430,31 +445,29 @@ years
           <p class="Pp">Lists listeners (bound sockets) on this node. Use this to inspect what protocols and ports the node is listening on for client, CLI tool and peer connections.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/networking">RabbitMQ Networking guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics listeners</code>
           </div>
         </dd>
         <dt >
-#### <code class="Cm">log_tail</code> [<code class="Fl">--number</code> <var class="Ar">number</var> | <code class="Fl">-N</code> <var class="Ar">number</var> [<code class="Fl">--timeout</code> <var class="Ar">milliseconds</var>] {#log_tail}
-          Prints the last N lines of the log on the node<br/>
-          <br/>
-          <br/>
-          Example:<br/>
-          <br/>
+#### <code class="Cm">log_tail</code> [<code class="Fl">--number</code> <var class="Ar">number</var> | <code class="Fl">-N</code> <var class="Ar">number</var>] [<code class="Fl">--timeout</code> <var class="Ar">seconds</var>] {#log_tail}
         </dt>
         <dd>
+          <p class="Pp">Prints the last N lines of the log on the node</p>
+          <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics log_tail --number 100</code>
           </div>
-]
         </dd>
-        <dd >&nbsp;</dd>
         <dt >
-#### <code class="Cm">log_tail_stream</code> [<code class="Fl">--duration</code> <var class="Ar">seconds</var> | <code class="Fl">-d</code> <var class="Ar">seconds</var>] [<code class="Fl">--timeout</code> <var class="Ar">milliseconds</var>] {#log_tail_stream}
+#### <code class="Cm">log_tail_stream</code> [<code class="Fl">--duration</code> <var class="Ar">seconds</var> | <code class="Fl">-d</code> <var class="Ar">seconds</var>] [<code class="Fl">--timeout</code> <var class="Ar">seconds</var>] {#log_tail_stream}
         </dt>
         <dd>
           <p class="Pp">Streams logs from a running node for a period of time</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics log_tail_stream --duration 60</code>
           </div>
@@ -466,6 +479,7 @@ years
           <p class="Pp">Periodically samples stack traces of all Erlang processes ("lightweight threads") on the node. Reports the processes for which stack trace samples are identical.</p>
           <p class="Pp">Identical samples may indicate that the process is not making any progress but is not necessarily an indication of a problem.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics maybe_stuck -q</code>
           </div>
@@ -503,6 +517,7 @@ terabytes
         <dd>
           <p class="Pp">Starts a CLI observer interface on the target node</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics observer --interval 10</code>
           </div>
@@ -526,15 +541,10 @@ terabytes
           <p class="Pp">Performs sampling of runtime (kernel) threads' activity for <var class="Ar">interval</var> seconds and reports it.</p>
           <p class="Pp">For this command to work, Erlang/OTP on the target node must be compiled with microstate accounting support and have the runtime_tools package available.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics runtime_thread_stats --sample-interval 15</code>
           </div>
-        </dd>
-        <dt >
-#### <code class="Cm">schema_info</code> [<code class="Fl">--no_table_headers</code>] [<var class="Ar">column ...</var>] [<code class="Fl">--timeout</code> <var class="Ar">milliseconds</var>] {#schema_info}
-        </dt>
-        <dd>
-          <p class="Pp">See <code class="Cm">schema_info</code> in <a class="Xr" href="rabbitmqctl.8">rabbitmqctl(8)</a></p>
         </dd>
         <dt >
 #### <code class="Cm">server_version</code> {#server_version}
@@ -542,6 +552,7 @@ terabytes
         <dd>
           <p class="Pp">Reports target node's version.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics server_version -q</code>
           </div>
@@ -559,6 +570,7 @@ terabytes
           <p class="Pp">Lists all TLS versions supported by the runtime on the target node. Note that RabbitMQ can be configured to only accept a subset of those versions, for example, SSLv3 is deactivated by default.</p>
           <p class="Pp">See <a class="Lk" href="https://www.rabbitmq.com/docs/ssl">RabbitMQ TLS guide</a> to learn more.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics tls_versions -q</code>
           </div>
@@ -614,11 +626,12 @@ terabytes
 ### Node configuration {#Node_configuration}
       <dl class="Bl-tag">
         <dt >
-#### <code class="Cm">log_location</code> [<code class="Fl">--all</code> | <code class="Fl">-a</code>] [<code class="Fl">--timeout</code> <var class="Ar">milliseconds</var>] {#log_location}
+#### <code class="Cm">log_location</code> [<code class="Fl">--all</code> | <code class="Fl">-a</code>] [<code class="Fl">--timeout</code> <var class="Ar">seconds</var>] {#log_location}
         </dt>
         <dd>
           <p class="Pp">Shows log file location(s) on target node</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-diagnostics log_location -a</code>
           </div>
@@ -629,7 +642,7 @@ terabytes
 ### Feature flags {#Feature_flags}
       <dl class="Bl-tag">
         <dt >
-#### <code class="Cm">list_feature_flags</code> [<var class="Ar">column ...</var>] [<code class="Fl">--timeout</code> <var class="Ar">milliseconds</var>] {#list_feature_flags}
+#### <code class="Cm">list_feature_flags</code> [<var class="Ar">column ...</var>] [<code class="Fl">--timeout</code> <var class="Ar">seconds</var>] {#list_feature_flags}
         </dt>
         <dd>
           <p class="Pp">See <code class="Cm">list_feature_flags</code> in <a class="Xr" href="rabbitmqctl.8">rabbitmqctl(8)</a></p>
