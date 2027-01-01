@@ -25,11 +25,11 @@ limitations under the License.
 
 [Homebrew](https://brew.sh/) is a popular package manager for macOS and Linux.
 A [RabbitMQ formula](https://github.com/Homebrew/homebrew-core/blob/master/Formula/r/rabbitmq.rb) is available from
-Homebrews core tap (out of the box). The formula maintained by Homebrew community and not Team RabbitMQ.
+Homebrew's core tap (out of the box). The formula is maintained by the Homebrew community and not Team RabbitMQ.
 
 A recent [supported Erlang/OTP version](./which-erlang) will be installed as a dependency.
 
-Please **read this short guide** from start to finish. The formula is has its caveats,
+Please **read this short guide** from start to finish. The formula has its caveats,
 some of which may render a node unupgradable to [RabbitMQ 3.12 and later versions](./upgrade)
 because of disabled stable [feature flags](./feature-flags).
 

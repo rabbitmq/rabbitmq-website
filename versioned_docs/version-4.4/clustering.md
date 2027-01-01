@@ -207,7 +207,7 @@ certain nodes to be "special" for a period of time. For example, [federation lin
 are colocated on a particular cluster node. Should that node fail, the links will
 be restarted on a different node.
 
-In older (long maintained) versions, [RabbitMQ management plugin](./management) used
+In older (long unmaintained) versions, [RabbitMQ management plugin](./management) used
 a dedicated node for stats collection and aggregation.
 
 ### How CLI Tools Authenticate to Nodes (and Nodes to Each Other): the Erlang Cookie {#erlang-cookie}
@@ -223,7 +223,7 @@ Every cluster node must have the same cookie.
 
 If the file does not exist, Erlang VM will try to create
 one with a randomly generated value when the RabbitMQ server
-starts up. Using such generated cookie files are appropriate in development
+starts up. Using such generated cookie files is appropriate in development
 environments only. Since each node will generate its own value independently,
 this strategy is not really viable in a [clustered environment](./clustering).
 
@@ -472,7 +472,7 @@ Using `client-local` strategy is usually a good choice if the connections that d
 are evenly distributed between nodes. In such case, even though the queue/leaders are placed locally
 (where the connection is), they are well balanced within the cluster. Otherwise, prefer the `balanced` strategy.
 The disadvantage of the `balanced` strategy is that the connection that declared the queue may not have
-the best possible performance when using this queues,
+the best possible performance when using this queue,
 if a different node is picked. For example, [for short-lived queues](./queues#temporary-queues), `client-local` is probably
 a better choice. [Exclusive queues](./queues#exclusive-queues) are always declared locally.
 :::
@@ -563,7 +563,7 @@ RabbitMQ clustering is designed for a Local Area Network (LAN), where the round-
 time (RTT) between nodes is well below a millisecond. This remains the recommended
 deployment model.
 
-Several components replicate data across nodes use the Raft consensus algorithm.
+Several components that replicate data across nodes use the Raft consensus algorithm.
 These include [quorum queues](./quorum-queues) and the [Khepri metadata store](./metadata-store).
 A cluster can therefore also be stretched across availability zones
 or data centers in order to tolerate the loss of an entire site. This works, but it
@@ -690,7 +690,7 @@ the rabbitmq-server and rabbitmqctl scripts are in the
 user's PATH.
 
 This transcript can be modified to run on a single host, as
-explained more details below.
+explained in more detail below.
 
 
 ## Starting Independent Nodes {#starting}
@@ -1145,7 +1145,7 @@ rabbitmqctl cluster_status -n rabbit@rabbit3
 Nodes can be removed remotely, that is, from a different host, as long as CLI tools
 on said host can [connect and authenticate](./cli) to the target node.
 
-This can useful, for example, when having to deal with a host that cannot be accessed.
+This can be useful, for example, when having to deal with a host that cannot be accessed.
 
 In the rest of this example, `rabbit@rabbit1` will be removed from its remaining
 two node cluster with `rabbit@rabbit2`:
@@ -1163,7 +1163,7 @@ rabbitmqctl forget_cluster_node rabbit@rabbit1
 
 ### Removal of Unresponsive and Unrecoverable Nodes
 
-When target node is not running, it can still be removed from the cluster using
+When target node is not running, it can still be removed from the cluster
 using `rabbitmqctl forget_cluster_node`:
 
 ```bash
@@ -1177,7 +1177,7 @@ rabbitmqctl forget_cluster_node -n rabbit@rabbit1 rabbit@rabbit2
 
 When a node is removed from the cluster using CLI tools, all [quorum queue](./quorum-queues#member-management)
 and [stream replicas](./streams#member-management) on the node will be removed,
-even if that means that queues and streams would temporarily have an even (e.g. two) replicas.
+even if that means that queues and streams would temporarily have an even number (e.g. two) of replicas.
 
 ### Node Removal is Explicit (Manual) or Opt-in
 

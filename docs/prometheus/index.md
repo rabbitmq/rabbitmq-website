@@ -53,7 +53,7 @@ elements a lot more informed.
 Collected metrics are not very useful unless they are visualised. Team RabbitMQ provides a [prebuilt set of Grafana dashboards](https://grafana.com/orgs/rabbitmq)
 that visualise a large number of available RabbitMQ and [runtime](./runtime) metrics in context-specific ways.
 
-There is a number of dashboards available:
+There are a number of dashboards available:
 
  * an overview dashboard
  * runtime [memory allocators](./runtime#allocators) dashboard
@@ -242,7 +242,7 @@ or when the node is [out of file descriptors](./networking) and cannot accept an
 
 In the example above, we have a RabbitMQ cluster that runs at optimal memory
 capacity, which is just above the warning threshold. If there is a spike in published messages that should
-be stored in RAM, the amount of memory used by the node go up and the metric on the graph will
+be stored in RAM, the amount of memory used by the node goes up and the metric on the graph will
 go down (as it indicates the amount of **available** memory).
 
 Because the system has more memory available than is allocated to the RabbitMQ node it hosts, we
@@ -277,14 +277,14 @@ is highly recommended and will help the operator understand what the metric mean
 ### Using Graphs to Spot Anti-patterns {#spot-anti-patterns}
 
 Any metric drawn in red hints at an anti-pattern in the system. Such graphs try to highlight sub-optimal
-uses of RabbitMQ. A **red graphs with non-zero metrics should be investigated**. Such metrics might indicate
+uses of RabbitMQ. **Red graphs with non-zero metrics should be investigated**. Such metrics might indicate
 an issue in RabbitMQ configuration or sub-optimal actions by clients ([publishers](./publishers) or [consumers](./consumers)).
 
 In the example below we can see the usage of greatly inefficient [polling consumers](./consumers#polling) that keep polling, even though
-most or even all polling operation return no messages. Like any polling-based algorithm, it is wasteful
+most or even all polling operations return no messages. Like any polling-based algorithm, it is wasteful
 and should be avoided where possible.
 
-It is a lot more and efficient to have RabbitMQ [push messages to the consumer](./consumers).
+It is a lot more efficient to have RabbitMQ [push messages to the consumer](./consumers).
 
 ![RabbitMQ Overview Dashboard Antipatterns](./rabbitmq-overview-dashboard-antipattern.png)
 
@@ -1005,7 +1005,7 @@ RabbitMQ metrics, it is time to import the Grafana dashboards that Team RabbitMQ
 maintains. Please refer to <a href="https://grafana.com/docs/reference/export_import/#importing-a-dashboard" target="_blank" rel="noopener noreferrer">the official Grafana tutorial</a>
 on importing dashboards in Grafana.
 
-Grafana dashboards for RabbitMQ and Erlang are open source and publicly from the <a
+Grafana dashboards for RabbitMQ and Erlang are open source and publicly available from the <a
 href="https://github.com/rabbitmq/rabbitmq-server/tree/main/deps/rabbitmq_prometheus/docker/grafana/dashboards"
 target="_blank" rel="noopener noreferrer">rabbitmq-server</a> GitHub repository.
 

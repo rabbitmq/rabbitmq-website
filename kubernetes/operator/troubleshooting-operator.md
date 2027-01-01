@@ -36,7 +36,7 @@ Potential solution to resolve this issue:
    [Persistence](./using-operator#persistence), and
    [Update a RabbitMQ Instance](./using-operator#update).
  * If the issue persists after updating the above configurations, view the status
-   of your RabbitMQ cluster resources by following in the procedure in
+   of your RabbitMQ cluster resources by following the procedure in
    [Check the Status of an Instance](#pods-stuck-in-terminating-state)
 
 If deploying to a resource-constrained cluster (eg. local environments like `kind` or `minikube`), you may need to adjust CPU and/or memory limits of the cluster.
@@ -142,7 +142,7 @@ Check the quorum status before and after node recreation to ensure the cluster r
 
 :::important
 [In RabbitMQ 4.1 and 4.2, server-0 is special](https://www.rabbitmq.com/blog/2025/04/04/new-k8s-peer-discovery).
-If you need to recreate the node with `-0` suffix, you need to expliclty make it join the existing cluster
+If you need to recreate the node with `-0` suffix, you need to explicitly make it join the existing cluster
 (eg. `rabbitmqctl join_cluster rabbit@RMQ_NAME-server-1`). Otherwise it'll run as a standalone node.
 :::
 

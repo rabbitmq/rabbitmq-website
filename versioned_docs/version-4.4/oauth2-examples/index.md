@@ -111,13 +111,13 @@ The RabbitMQ Management UI can be configured with one of these two login modes:
 * [Identity-Provider initiated logon](#identity-provider-initiated-logon): this mode is opposite to the previous mode.
   The user must first access the RabbitMQ Management's `/login` endpoint with a token. If the token is valid, the user is allowed to access the RabbitMQ Management UI.
   This mode is very useful for Web sites which allow users to access the RabbitMQ Management UI with a single click.
-  The original Web site get a token on user's behalf and redirects the user to the RabbitMQ Management's `/login` endpoint.
+  The original Web site gets a token on user's behalf and redirects the user to the RabbitMQ Management's `/login` endpoint.
 
 ### Service-Provider initiated logon {#service-provider-initiated-logon}
 
 The first time an end user arrives to the management UI, they are redirected to the configured OAuth 2.0 provider to authenticate.
 Once they successfully authenticate, the user is redirected back to RabbitMQ
-with a valid access token. RabbitMQ validates it and identify the user and its permissions from the token.
+with a valid access token. RabbitMQ validates it and identifies the user and its permissions from the token.
 
 ```plain
     [ UAA ] <----2. auth----    [ RabbitMQ ]
@@ -139,7 +139,7 @@ UAA has previously been configured with two users:
 
 :::tip
 First visit https://uaa:8443 so that your browser can trust the self-signed
-certificate `uua` has. Otherwise, the management UI will fail to connect to
+certificate `uaa` has. Otherwise, the management UI will fail to connect to
 `uaa`.
 :::
 
@@ -171,7 +171,7 @@ You only need to set `management.oauth_provider_url` when you have not configure
 Like Service-Provider initiated logon, with Idp-initiated logon users get to the RabbitMQ Management UI with a valid token.
 The following scenarios are examples of Idp-initiated logon:
 
-* RabbitMQ is behind a web portal which conveniently allow users to navigate directly to RabbitMQ fully authenticated.
+* RabbitMQ is behind a web portal which conveniently allows users to navigate directly to RabbitMQ fully authenticated.
 * There is an OAuth2 proxy in between users and RabbitMQ which intercepts their requests and forwards them to RabbitMQ inserting the token into the HTTP `Authorization` header.
 
 The latter scenario is demonstrated [here](./oauth2-examples-proxy). The former scenario is covered in the following section.
@@ -279,7 +279,7 @@ You have previously configured UAA with these 2 OAuth 2.0 clients:
 In order to get a JWT token, an OAuth 2.0 client must be used.
 Applications use the `Oauth client grant flow` to obtain a JWT token.
 
-This the token issued by UAA for the `consumer` OAuth 2.0 client.
+This is the token issued by UAA for the `consumer` OAuth 2.0 client.
 
 ![JWT token](./consumer-token-signed-with-sym-key.png)
 
@@ -322,7 +322,7 @@ the JWT token that will use as password when authenticating with RabbitMQ.
 
 It is **critically important** to grant the required permission to the *exchange* `jms.durable.queues`.
 
-Applications which send JMS messages require of these permissions:
+Applications which send JMS messages require these permissions:
 
 * `rabbitmq.configure:*/jms.durable.queues`
 * `rabbitmq.write:*/jms.durable.queues`
@@ -345,7 +345,7 @@ make start-jms-publisher
 
 It sends a message to a queue called `q-test-queue`
 
-Applications which subscribe to a JMS queue require of these permissions:
+Applications which subscribe to a JMS queue require these permissions:
 
  * `rabbitmq.write:*/jms.durable.queues`
 
@@ -384,7 +384,7 @@ a message to a mqtt topic ([scopes-for-mqtt.json](https://github.com/rabbitmq/ra
 }
 ```
 
-`rabbitmq.write:*/*/*` means allow write operation on a any vhost, on any exchange and any topic. In fact,
+`rabbitmq.write:*/*/*` means allow write operation on any vhost, on any exchange and any topic. In fact,
 it is any "routing-key" because that is translated to a topic/queue.
 
 You are going to publish a mqtt message by running the following command. If you have not run any of the
@@ -395,7 +395,7 @@ make start-mqtt-publish TOKEN=$(bin/jwt_token scopes-for-mqtt.json legacy-token-
 ```
 
 > IMPORTANT: If you try to access the Management UI and authenticate with UAA using rabbit_admin you
-wont be able to do bind a queue with routing_key `test` to the `amq.topic` exchange because that user
+won't be able to bind a queue with routing_key `test` to the `amq.topic` exchange because that user
 in UAA does not have the required permissions. In our handcrafted token, you have granted ourselves the right permissions/scopes.
 
 ### AMQP 1.0 protocol {#amqp10-protocol}
@@ -432,7 +432,7 @@ This section explains what scopes will be necessary for applications that use to
 
 None of the users and/or clients declared in any of authorization servers provided by this tutorial have the
 appropriate scopes for topic exchanges. In the [MQTT](#mqtt-protocol) section, the application used a hand-crafted token
-with appropriate the scopes because that protocol's routing is entirely topics-based.
+with the appropriate scopes because that protocol's routing is entirely topics-based.
 
 :::
 
@@ -608,7 +608,7 @@ In the OAuth 2.0 tutorial repository, there are two RabbitMQ configuration files
 * [conf/uaa/advanced-scope-aliases.config](https://github.com/rabbitmq/rabbitmq-oauth2-tutorial/blob/next/conf/uaa/advanced-scope-aliases.config):
   configures a set of scope aliases.
 * [conf/uaa/rabbitmq.conf](https://github.com/rabbitmq/rabbitmq-oauth2-tutorial/blob/next/conf/uaa/rabbitmq.conf):
-  configure the rest of oauth2 configuration in addition to configuring `extra_scope` as another claim from where to read scopes from
+  configure the rest of oauth2 configuration in addition to configuring `extra_scope` as another claim from where to read scopes
 
 
 #### Demo 1: Launch RabbitMQ with custom scopes in scope field
@@ -778,7 +778,7 @@ private-public key pair RabbitMQ is configured with.
 
 *Use a Rich Authorization Token to access the management HTTP API*
 
-You are going use this token [jwts/rar-token.json](https://github.com/rabbitmq/rabbitmq-oauth2-tutorial/blob/next/jwts/rar-token.json) to access an endpoint of the Management HTTP API.
+You are going to use this token [jwts/rar-token.json](https://github.com/rabbitmq/rabbitmq-oauth2-tutorial/blob/next/jwts/rar-token.json) to access an endpoint of the Management HTTP API.
 
 ```bash
 make curl-with-token URL=http://localhost:15672/api/overview TOKEN=$(bin/jwt_token rar-token.json legacy-token-key private.pem public.pem)
@@ -788,7 +788,7 @@ Note: You are using curl to go to the URL using a TOKEN which you have built usi
 
 *Use a Rich Authorization Token to Application authentication and authorization*
 
-This time, You are going to use the same token you used in the previous section to access the AMQP protocol via the PerfTest tool which acts as a AMQP producer application:
+This time, you are going to use the same token you used in the previous section to access the AMQP protocol via the PerfTest tool which acts as an AMQP producer application:
 
 ```bash
 make start-perftest-producer-with-token PRODUCER=producer_with_roles TOKEN=$(bin/jwt_token rar-token.json legacy-token-key private.pem public.pem)

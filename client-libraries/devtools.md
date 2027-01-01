@@ -18,7 +18,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# Clients Libraries and Developer Tools
+# Client Libraries and Developer Tools
 
 ## Overview {#overview}
 

@@ -65,7 +65,7 @@ This section describes a recommended minimum of resources for production systems
 
 :::
 
-Below is a minimum system requirements for production deployments, per node:
+Below are the minimum system requirements for production deployments, per node:
 
  * No colocation with other data services (e.g. data stores) or disk, network I/O heavy applications
  * 4 CPU cores
@@ -144,7 +144,7 @@ disk I/O with other services for most predictable latency and throughput.
 
 ### Choice of a Filesystem {#storage-filesystems}
 
-RabbitMQ nodes can use most widely used local filesystems: ext4, btfs, and so on.
+RabbitMQ nodes can use most widely used local filesystems: ext4, Btrfs, and so on.
 
 Avoid using distributed filesystems for node data directories:
 
@@ -248,7 +248,7 @@ A few recommendations when adjusting the default
 
  * Nodes hosting RabbitMQ should have at least <strong>256 MiB</strong> of
    memory available at all times. Deployments that use [quorum queues](./quorum-queues) require more,
-   see [how quorum queue use resources](./quorum-queues#resource-use) for more information.
+   see [how quorum queues use resources](./quorum-queues#resource-use) for more information.
  * The recommended `vm_memory_high_watermark.relative` range is `0.4 to 0.7`
  * Values above `0.7` should be used with care and with solid [memory usage](./memory-use) and infrastructure-level [monitoring](./monitoring) in place.
    The OS and file system must be left with at least 30% of the memory, otherwise performance may degrade severely due to paging.
@@ -384,7 +384,7 @@ such as VMware NSX.
 
 While RabbitMQ tries to offer a reasonably secure TLS configuration by
 default, it is highly recommended evaluating
-TLS configuration (versions cipher suites and so on) using tools such as [testssl.sh](https://testssl.sh/).
+TLS configuration (versions, cipher suites and so on) using tools such as [testssl.sh](https://testssl.sh/).
 Please refer to the [TLS guide](./ssl) to learn more.
 
 Note that TLS can have significant impact on overall system throughput,
@@ -465,7 +465,7 @@ cluster nodes is sufficient.
 It is important to pick a [partition handling strategy](./partitions) before going into production.
 When in doubt, use the `pause_minority` strategy with an odd number of nodes (3, 5, 7, and so on).
 
-Uneven number of nodes make network partition recovery more predictable, with the common option
+Uneven number of nodes makes network partition recovery more predictable, with the common option
 of the minority automatically refusing to service commands.
 #### Data Locality Considerations
 
@@ -534,7 +534,7 @@ them when they are no longer used.
 Connections can be closed for reasons outside of application developer's control.
 Messaging protocols supported by RabbitMQ use a feature called [heartbeats](./heartbeats) (the name
 may vary but the concept does not) to detect such connections quicker than the TCP stack.
-Developers should be careful about using heartbeat timeout that are too low (less than 5 seconds)
+Developers should be careful about using heartbeat timeouts that are too low (less than 5 seconds)
 as that may produce false positives when network congestion or system load goes up.
 
 Very short lived connections should be avoided when possible. The following section

@@ -62,7 +62,7 @@ for any reason, or extra safety is particularly important
 :::
 
 [The Blue/Green deployment](./blue-green-upgrade) strategy offers the benefit of making the upgrade process safer at the cost of
-temporary increasing infrastructure footprint. The safety aspect comes from the fact that the operator
+temporarily increasing infrastructure footprint. The safety aspect comes from the fact that the operator
 can abort an upgrade by switching applications back to the old cluster.
 
 A blue-green upgrade usually involves the following steps performed by a deployment tool or manually
@@ -118,7 +118,7 @@ following steps. Consider a three node cluster with nodes A, B, and C:
 * Repeat the steps above for the other nodes; in a 3-node cluster example, the cluster should now consist of nodes D, E and F
 * [Enable stable feature flags](./feature-flags#how-to-enable-feature-flags) introduced in the new version
 
-This strategy is only recommended for replacing one node that must be decomissioned, not upgrading multiple nodes.
+This strategy is only recommended for replacing one node that must be decommissioned, not upgrading multiple nodes.
 
 
 ## RabbitMQ Version Upgradability {#rabbitmq-version-upgradability}
@@ -311,13 +311,13 @@ this check will fail if executed against node A or C, because if A or C went dow
 (and therefore, there would be no quorum). When node B comes back online, the same check would succeed.
 
 When automating the upgrade process, you can use `rabbitmq-upgrade await_online_quorum_plus_one` command
-to block the node shutdown process until there is enough nodes running to maintain quorum. Note that
+to block the node shutdown process until there are enough nodes running to maintain quorum. Note that
 some deployment options already incorporate this check - for example, when running RabbitMQ on Kubernetes
 using the [Cluster Operator](/kubernetes/operator/operator-overview), this is already a part of the `preStop` hook.
 
 ### Rebalancing Queue Leaders {#rebalance}
 
-If either the rolling or grown-then-shrink upgrade strategy is used, queue leaders will not be evenly distributed
+If either the rolling or grow-then-shrink upgrade strategy is used, queue leaders will not be evenly distributed
 between the nodes after the upgrade. Rebalancing of queue and stream leaders helps spread the load across all cluster nodes.
 
 To rebalance all queue and stream leader replicas, run:
@@ -456,7 +456,7 @@ will be disconnected using a server-sent `connection.close` method and should re
 This can be achieved by using a load balancer or proxy in front of the cluster
 or by specifying multiple server hosts if client library supports this feature.
 
-Many client libraries libraries support host lists, for example:
+Many client libraries support host lists, for example:
 
 * [Java client](https://rabbitmq.github.io/rabbitmq-java-client/api/current/com/rabbitmq/client/ConnectionFactory.html#newConnection%28com.rabbitmq.client.Address%5B%5D%29)
 * [.NET client](https://github.com/rabbitmq/rabbitmq-dotnet-client/blob/main/projects/RabbitMQ.Client/client/api/ConnectionFactory.cs#L392)

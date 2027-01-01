@@ -113,7 +113,7 @@ that would match every hostname in the cluster.
 ### Combining Certificate and Private Key {#combined-key-file}
 
 The first strategy covered in this guide requires node's public and private keys to be combined into a single file.
-Let's call it a combined keys file. To combined them, simply concatenate the private key file,
+Let's call it a combined keys file. To combine them, simply concatenate the private key file,
 `server_key.pem` in the example below, to the end of the public key file, `server_certificate.pem`,
 starting with a new line:
 

@@ -251,7 +251,7 @@ management.
         List all virtual hosts, including ones they could
         not access using messaging protocols
       </li>
-      <li>View other users's connections and channels</li>
+      <li>View other users' connections and channels</li>
       <li>View node-level data such as memory use and clustering</li>
       <li>View truly global statistics for all virtual hosts</li>
     </ul>
@@ -265,7 +265,7 @@ management.
       <li>Create and delete virtual hosts</li>
       <li>View, create and delete users</li>
       <li>View, create and delete permissions</li>
-      <li>Close other users's connections</li>
+      <li>Close other users' connections</li>
     </ul>
   </td>
   </tr>
@@ -408,7 +408,7 @@ You can configure RabbitMQ to use [JWT-encoded OAuth 2.0 access tokens](https://
 
 There are two ways to initiate OAuth 2.0 authentication in the management UI:
 
-- *Service-Provided Initiated login*. The is the OAuth method and the default way to initiate
+- *Service-Provider Initiated login*. This is the OAuth method and the default way to initiate
   authentication in the management UI. It uses the
   [OAuth 2.0 Authorization Code Flow with PKCE](https://datatracker.ietf.org/doc/html/rfc7636) to
   redirect users to the configured OAuth 2.0
@@ -424,7 +424,7 @@ There are two ways to initiate OAuth 2.0 authentication in the management UI:
   - [Okta](https://www.okta.com)
 
 - *Identity-Provider Initiated login*. For this type of login, users must come to RabbitMQ with an
-  access token.This type of authentication is typical in portals which offers access to various
+  access token. This type of authentication is typical in portals which offer access to various
   applications/services to authenticated users. One of those services could be one or many RabbitMQ
   clusters. When a user requests access to a RabbitMQ cluster, the portal forwards the user to
   RabbitMQ's management UI with an access token issued for the user and RabbitMQ cluster. This type
@@ -505,7 +505,7 @@ Given above configuration, when a user visits the management UI, the following t
 **Important**: From the OAuth 2.0 point of view, the management UI is a **public app** which
 means it cannot securely store credentials such as the *client_secret*. This means that RabbitMQ should not need to present a client_secret when authenticating users.
 
-However, there could be OAuth Providers which requires a *client_secret* either for the initial user authentication request or for the token refresh request. For instance, UAA server requires `client_secret` to refresh the token. For these cases, it is possible to configure `oauth_client_secret` like shown below:
+However, there could be OAuth Providers which require a *client_secret* either for the initial user authentication request or for the token refresh request. For instance, UAA server requires `client_secret` to refresh the token. For these cases, it is possible to configure `oauth_client_secret` like shown below:
 
 ```ini
 management.oauth_enabled = true
@@ -591,7 +591,7 @@ If the [OpenId Connect Discovery endpoint](https://openid.net/specs/openid-conne
 RabbitMQ 3.13.1 and earlier versions require the [OpenId Connect Discovery endpoint](https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderConfigurationRequest) `end_session_endpoint` returned for OAuth 2.0 authentication to work.
 :::
 
-There are other two additional scenarios which can trigger a logout. One scenario occurs when the OAuth Token expires. Although RabbitMQ renews the token in the background before it expires, if the token expires, the user is logged out.
+There are two additional scenarios which can trigger a logout. One scenario occurs when the OAuth Token expires. Although RabbitMQ renews the token in the background before it expires, if the token expires, the user is logged out.
 The second scenario is when the management UI session exceeds the maximum allowed time configured on the [Login Session Timeout](#login-session-timeout).
 
 ### Configure extra parameters for authorization and token endpoints {#extra-endpoint-params}
@@ -620,7 +620,7 @@ In addition to the `connect-src` CSP header, RabbitMQ also needs the CSP directi
 By default, the management UI uses the OAuth 2.0 **authorization code flow** to authenticate and authorize users.
 However, there are scenarios where users prefer to be automatically redirected to RabbitMQ without getting involved in additional logon flows. By using OAuth 2.0 proxies and web portals, these additional logon flows can be avoided. With a single click, users navigate straight to the management UI with a token obtained under the covers. This is known as **Identity-Provider initiated logon**.
 
-RabbitMQ exposes a setting called `management.oauth_initiated_logon_type` whose default value `sp_initiated`.
+RabbitMQ exposes a setting called `management.oauth_initiated_logon_type` whose default value is `sp_initiated`.
 To use an **Identity-Provider initiated logon** you set it to `idp_initiated`.
 
 ```ini
@@ -688,7 +688,7 @@ management.oauth_initiated_logon_type = sp_initiated
 management.oauth_scopes = openid rabbitmq.tag:management rabbitmq.read:*/*
 ```
 
-Here we have configured that all resources, or the majority of them, requires `sp_initiated` logon type and the scopes claimed to the Authorization Server are `openid rabbitmq.tag:management rabbitmq.read:*/*`.
+Here we have configured that all resources, or the majority of them, require `sp_initiated` logon type and the scopes claimed to the Authorization Server are `openid rabbitmq.tag:management rabbitmq.read:*/*`.
 
 :::info
 `sp_initiated` is the default value for `management.oauth_initiated_logon_type`, therefore you would not need to configure it.
@@ -709,7 +709,7 @@ management.oauth_resource_servers.3.oauth_provider_url = http://qa_url
 
 Next, configure the `oauth_client_id` for each resource which uses `sp_initiated` logon type.
 
-This is the minimum setting required for `sp_initiated` logon type. The following example that exposes the resource `rabbit_prod` with its `oauth_client_id` and its `label`. If you do not specify the `label`, the management UI uses the `id` instead.
+This is the minimum setting required for `sp_initiated` logon type. The following example exposes the resource `rabbit_prod` with its `oauth_client_id` and its `label`. If you do not specify the `label`, the management UI uses the `id` instead.
 
 ```ini
 management.oauth_resource_servers.1.id = rabbit_prod
@@ -717,7 +717,7 @@ management.oauth_resource_servers.1.oauth_client_id = rabbit_prod_mgt_ui
 management.oauth_resource_servers.1.label = RabbitMQ Production
 ```
 
-With this configuration, when the user chooses to option `RabbitMQ Production`, RabbitMQ initiates the *Authorization Code flow* which takes the user to the URL configured in `auth_oauth2.issuer` with
+With this configuration, when the user chooses the option `RabbitMQ Production`, RabbitMQ initiates the *Authorization Code flow* which takes the user to the URL configured in `auth_oauth2.issuer` with
 the following settings:
 
 - `client_id` : `rabbit_prod_mgt_ui`
@@ -1121,7 +1121,7 @@ shortly after establishing a TCP connection.
 RabbitMQ nodes do not [log](./logging/) any HTTP API requests by default.
 
 To enable HTTP API access logging, use the `management.http_log_dir` key to
-configure the path of a directory in which the access log log files can be created
+configure the path of a directory in which the access log files can be created
 by the node:
 
 ```ini
@@ -1163,7 +1163,7 @@ have a large memory footprint when there are a large
 number of combinations of channels, queues and exchanges.
 
 Alternatively, the message rates can be disabled
-altogether. This can help get reduce CPU resource
+altogether. This can help reduce CPU resource
 consumption of the plugin.
 
 The message rate mode is controlled by the
@@ -1223,7 +1223,7 @@ The [Prometheus plugin](./prometheus) will still work even if collection is disa
 management_agent.disable_metrics_collector = true
 ```
 
-Disabling the metrics collection is the preferred option if it is being used with an external monitoring system, as this reduced the overhead that statistics collection and aggregation causes in the broker. If the statistics are only temporary disabled, or are not required in some [HTTP API](#http-api) queries, the aggregation of the stats can be disabled in the `rabbitmq_management` plugin. The disable flag can be also passed as part of the query string in the URI.
+Disabling the metrics collection is the preferred option if it is being used with an external monitoring system, as this reduces the overhead that statistics collection and aggregation causes in the broker. If the statistics are only temporarily disabled, or are not required in some [HTTP API](#http-api) queries, the aggregation of the stats can be disabled in the `rabbitmq_management` plugin. The disable flag can be also passed as part of the query string in the URI.
 
 As at the moment the [Prometheus plugin](./prometheus) cannot report individual queue totals, there is a configuration option that allows to list `messages`, `messages_ready` and `messages_unacknowledged` in the `queues` endpoint.
 
@@ -1513,7 +1513,7 @@ ProxyPassReverse  "/"    http://localhost:15672/
 Statistics database is stored entirely in memory. All of its contents
 is transient and should be treated as such.
 
-In modern versions, ach node has its own statistics database
+In modern versions, each node has its own statistics database
 containing a fraction of stats recorded on this node.
 
 It is possible to restart the stats database on a given node using
