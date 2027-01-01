@@ -128,7 +128,7 @@ updated** to trigger a reconciliation; for example, by adding a label to the `Qu
 * This feature is released since Messaging Topology Operator `1.4.0`.
 
 :::important
-Note that `spec.rabbitmqClusterReference` is an immutable field. For exampe, `connectionSecret`
+Note that `spec.rabbitmqClusterReference` is an immutable field. For example, `connectionSecret`
 name cannot be updated once created
 :::
 
@@ -196,7 +196,7 @@ spec:
       # has to be an existing secret in the namespace specified in rabbitmqClusterReference.namespace
       name: my-rabbit-creds
 ```
-Note that `spec.rabbitmqClusterReference` is an immutable field. For exampe, `connectionSecret`
+Note that `spec.rabbitmqClusterReference` is an immutable field. For example, `connectionSecret`
 name cannot be updated once created.
 
 ### Cross-Namespace connection secret

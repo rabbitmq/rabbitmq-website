@@ -1865,7 +1865,7 @@ These defaults can be changed in the configuration file:
 ].
 ```
 
-If any of the values are overrideen, their equivalents must be used when ecnrypting
+If any of the values are overridden, their equivalents must be used when encrypting
 values using [CLI tools](./cli):
 
 <Tabs groupId="examples">
@@ -2152,7 +2152,7 @@ More variables are covered in the [File and Directory Locations guide](./relocat
     <td>RABBITMQ_CONFIG_FILES</td>
     <td>
       Path to a directory of RabbitMQ configuration files in the new-style (.conf) format.
-      The files will be loaded in alphabetical order. Prefixing each files with a number
+      The files will be loaded in alphabetical order. Prefixing each file with a number
       is a common practice.
 
       <div>

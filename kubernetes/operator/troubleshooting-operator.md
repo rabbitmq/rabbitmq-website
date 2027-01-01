@@ -110,7 +110,7 @@ Once you are done, exit the pod and delete it.
 
 ### Recreate a Node {#recreate-node}
 
-In some cases, a node must be decomissioned (permanently removed from the cluster) and replaced with a new node.
+In some cases, a node must be decommissioned (permanently removed from the cluster) and replaced with a new node.
 The new node will then synchronize the data from its peers.
 
 The process of node replacement with the Operator looks like so:

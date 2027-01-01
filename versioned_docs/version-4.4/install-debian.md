@@ -157,7 +157,7 @@ apt repositories:
 </table>
 
 This guide will focus on the <a href="#apt-quick-start">apt repositories maintained by Team RabbitMQ</a>
-as well as the repositories on <a href="#apt-launchpad-erlang">on Launchpad</a>.
+as well as the repositories <a href="#apt-launchpad-erlang">on Launchpad</a>.
 
 
 ## Apt with Team RabbitMQ's Repositories: a Quick Start Script {#apt-quick-start}

@@ -59,7 +59,7 @@ below.
 Both RabbitMQ server scripts and [CLI tools](./cli) are installed into the `sbin` directory under `/usr/local/Cellar/rabbitmq/{version}/`
 for Intel Macs or `/opt/homebrew/Cellar/rabbitmq/{version}/` for Apple Silicon Macs.
 
-They should be accessible from `/usr/local/opt/rabbitmq/sbin` for for Intel Macs or `/opt/homebrew/opt/rabbitmq/sbin` for Apple Silicon Macs.
+They should be accessible from `/usr/local/opt/rabbitmq/sbin` for Intel Macs or `/opt/homebrew/opt/rabbitmq/sbin` for Apple Silicon Macs.
 Links to binaries have been created under `/usr/local/sbin` for Intel Macs or `/opt/homebrew/sbin` for Apple Silicon ones.
 
 To find out locations for your installation, use:

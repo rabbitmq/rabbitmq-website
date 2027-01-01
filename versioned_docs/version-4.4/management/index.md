@@ -449,7 +449,7 @@ depending on your use case:
 
 ### Minimum configuration {#minimum-configuration}
 
-The first section is the minimum configuration required to use OAuth 2.0 authentication in the management UI. The following sections explain how to further configure OAuth 2.0 depending of the use cases.
+The first section is the minimum configuration required to use OAuth 2.0 authentication in the management UI. The following sections explain how to further configure OAuth 2.0 depending on the use case.
 
 Given the following configuration of the [OAuth 2.0 plugin](../oauth2.md):
 

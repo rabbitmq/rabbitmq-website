@@ -706,7 +706,7 @@ Payload example:
 ### DELETE /api/exchanges/\{_vhost_\}/\{_name_\}
 
 Deletes an exchange. Set the `if-unused` query parameter to `true`
-to make the operaion a no-op if the exchange is bound to a queue
+to make the operation a no-op if the exchange is bound to a queue
 or as a source to another exchange
 
 ### GET /api/exchanges/\{_vhost_\}/\{_name_\}/bindings/source
@@ -1157,7 +1157,7 @@ but other mechanisms like client certificates may be used.
 Setting `password_hash` to an empty string (`""`) will ensure the
 user cannot use a password to log in.
 
-The hash function can be overriden using the `hashing_algorithm`
+The hash function can be overridden using the `hashing_algorithm`
 key. Currently recognised algorithms are `rabbit_password_hashing_sha256`,
 `rabbit_password_hashing_sha512`, and `rabbit_password_hashing_md5`.
 
@@ -1779,7 +1779,7 @@ Relevant documentation guides: <a href="./networking">Networking</a>.
 
 ### GET /api/health/checks/protocol-listener/\{_protocols_\}
 
-Responds a 200 OK if if all given protocols have active listeners,
+Responds a 200 OK if all given protocols have active listeners,
 otherwise responds with a 503 Service Unavailable. Multiple protocols
 may be provided by separating the names with commas.
 

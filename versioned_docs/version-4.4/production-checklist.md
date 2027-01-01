@@ -55,7 +55,7 @@ and more.
 
 ## Minimum Hardware Requirements {#minimum-hardware}
 
-RabbitMQ can used with a broad range of workloads. Some may be very I/O heavy
+RabbitMQ can be used with a broad range of workloads. Some may be very I/O heavy
 (streams), others can require more CPU resources (large number of concurrent connections and queues).
 Those workloads may require a different mix of CPU, storage and network resources.
 
@@ -202,7 +202,7 @@ function and having fixed IP addresses, it may make sense to [authenticate using
 
 For production environments, it is almost always a good idea to disable anonymous logins.
 
-You can disable the `ANONYMOUS` [SASL mechansim](access-control#mechanisms) in [rabbitmq.conf](configure#config-file) as follows:
+You can disable the `ANONYMOUS` [SASL mechanism](access-control#mechanisms) in [rabbitmq.conf](configure#config-file) as follows:
 
 ``` ini
 auth_mechanisms.1 = PLAIN

@@ -473,7 +473,7 @@ of unacknowledged messages on a channel.
 :::important
 
 Message sources, such as [queues](./queues) and [streams](./streams), can still introduce
-finite limits that make "unlimited prefetch" on a channel obey a certain limit in the absense
+finite limits that make "unlimited prefetch" on a channel obey a certain limit in the absence
 of delivery confirmation from consumers.
 
 For example, [quorum queues](./quorum-queues/) cap consumer prefetch maximum

@@ -531,7 +531,7 @@ and (optionally) a new priority but the same original name will update it.
 :::important
 
 The effects of new settings on queues, streams and exchanges will take a moment to become effective,
-in particular for clusters with a large number of entites (say, thousands).
+in particular for clusters with a large number of entities (say, thousands).
 
 :::
 
@@ -993,7 +993,7 @@ and (optionally) a new priority but the same original name will update it.
 :::important
 
 The effects of new settings on queues, streams and exchanges will take a moment to become effective,
-in particular for clusters with a large number of entites (say, thousands).
+in particular for clusters with a large number of entities (say, thousands).
 
 :::
 

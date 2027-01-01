@@ -42,7 +42,7 @@ frame length.
 
 The default is usually much higher than a practically possible JWT token length,
 for example, for AMQP 0-9-1 and the [RabbitMQ Stream Protocol](./stream) the default
-is 128 kB. However, the maximum frame limit can be overriden [via `rabbitmq.conf`](./configure) and via client library configuration.
+is 128 kB. However, the maximum frame limit can be overridden [via `rabbitmq.conf`](./configure) and via client library configuration.
 
 If a long token is provided by a client and a lower limit is configured, the connection will be refused with
 a "frame length exceeded", "frame is too large" and similar error messages

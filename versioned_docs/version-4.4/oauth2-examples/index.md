@@ -366,7 +366,7 @@ This scenario explores the use case where you authenticate with a JWT token to R
 Note: in this example, RabbitMQ is already configured with the [`rabbitmq_mqtt` plugin](./mqtt).
 
 This is no different than using AMQP or JMS protocols, all that matters is to pass an empty username and a JWT token as password.
-However, **what it is really different** is how you encode the permissions. In this use case you are going to proceed as you did it in the previous use case where you handcrafted the JWT token rather than requesting it to UAA. Here is the the scopes required to publish
+However, **what is really different** is how you encode the permissions. In this use case you are going to proceed as you did it in the previous use case where you handcrafted the JWT token rather than requesting it to UAA. Here are the scopes required to publish
 a message to a mqtt topic ([scopes-for-mqtt.json](https://github.com/rabbitmq/rabbitmq-oauth2-tutorial/blob/next/jwts/scopes-for-mqtt.json))
 
 ```javascript

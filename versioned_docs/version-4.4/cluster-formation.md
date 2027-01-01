@@ -788,7 +788,7 @@ cluster_formation.consul.svc_ttl = 30
 cluster_formation.consul.include_nodes_with_warnings = true
 ```
 
-#### Opting Out of Regisration
+#### Opting Out of Registration
 
 If the configured backend supports registration,
 nodes unregister when they are instructed to stop.

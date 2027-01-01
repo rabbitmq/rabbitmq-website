@@ -1122,7 +1122,7 @@ rabbitmqctl cluster_status
 # => rabbit@rabbit2
 ```
 
-Now node `rabbit@rabbit3` can be decomissioned to reset and started as
+Now node `rabbit@rabbit3` can be decommissioned to reset and started as
 a standalone node:
 
 ```shell

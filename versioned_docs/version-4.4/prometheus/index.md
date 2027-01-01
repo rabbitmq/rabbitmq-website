@@ -540,7 +540,7 @@ which is `false`, and still scrape per-object metrics when necessary, by setting
 
 ### Prometheus endpoints: `/metrics/detailed` {#detailed-endpoint}
 
-As mentioned earlier, using per-object metrics in environments with a lot of entitites is very computationally expensive.
+As mentioned earlier, using per-object metrics in environments with a lot of entities is very computationally expensive.
 For example, `/metrics/per-object` returns all metrics for all entities in the system, even if many of them are not used
 by most clients (such as monitoring tools).
 
@@ -1002,7 +1002,7 @@ Prometheus, please follow the <a href="https://prometheus.io/docs/visualization/
 
 After Grafana is integrated with the Prometheus instance that reads and stores
 RabbitMQ metrics, it is time to import the Grafana dashboards that Team RabbitMQ
-maintains. Please refer to the <a href="https://grafana.com/docs/reference/export_import/#importing-a-dashboard" target="_blank" rel="noopener noreferrer">the official Grafana tutorial</a>
+maintains. Please refer to <a href="https://grafana.com/docs/reference/export_import/#importing-a-dashboard" target="_blank" rel="noopener noreferrer">the official Grafana tutorial</a>
 on importing dashboards in Grafana.
 
 Grafana dashboards for RabbitMQ and Erlang are open source and publicly from the <a

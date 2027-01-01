@@ -79,7 +79,7 @@ Exchange types can be provided by [plugins](./plugins/).
 ### Fanout
 
 Fanout exchanges route a copy of every message published to them to every queue, stream or exchange
-bound to it. The message's routing key is competely ignored.
+bound to it. The message's routing key is completely ignored.
 
 See [tutorial 3](https://www.rabbitmq.com/tutorials) to see how this exchange type is used.
 

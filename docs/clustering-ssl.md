@@ -42,7 +42,7 @@ This guide assumes the reader is familiar with the [basics of TLS](./ssl#certifi
 and [peer verification](./ssl#peer-verification) (authentication) covered in the main TLS guide.
 
 It also assumes that you already have a CA certificate bundle and a certificate/key pair generated for every
-cluster node and every host CLI tools will be use on. In production environments those certificates
+cluster node and every host CLI tools will be used on. In production environments those certificates
 will often be produced by operators or deployment tools. For development and experimentation,
 there is a [quick way to generate them](./ssl#automated-certificate-generation) using OpenSSL
 and Python.

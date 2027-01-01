@@ -76,7 +76,7 @@ by an operator. Refer to the [blue-green deployment guide](./blue-green-upgrade)
 * Switch publishers to the new cluster
 * Decommission the old cluster
 
-There's also a simplfied version of the blue-green strategy, if some downtime is acceptable:
+There's also a simplified version of the blue-green strategy, if some downtime is acceptable:
 
 * Deploy a new cluster with the target version
 * Stop the applications

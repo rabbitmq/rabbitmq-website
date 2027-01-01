@@ -631,7 +631,7 @@ perform permission checks.
 | bind queue to exchange        |                   |           | queue                  | exchange          |
 | unbind queue from exchange    |                   |           | queue                  | exchange          |
 | get queue                     |                   |           |                        |                   |
-| attach (sender)               | exchange addresss |           | exchange               |                   |
+| attach (sender)               | exchange address  |           | exchange               |                   |
 | attach (sender)               | queue address     |           | exchange (amq.default) |                   |
 | attach (receiver)             |                   |           |                        | queue             |
 

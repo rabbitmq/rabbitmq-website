@@ -217,7 +217,7 @@ Furthermore, an application may follow different strategies
 for different components.
 
 For example, the URI "amqp://", in which all components are
-absent, might result in an client library using a set
+absent, might result in a client library using a set
 of defaults which correspond to a connection to a local RabbitMQ
 server, authenticating as a guest user.  This would be
 convenient for development purposes.
