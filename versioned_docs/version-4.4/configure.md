@@ -30,7 +30,7 @@ import {
 ## Overview {#overview}
 
 RabbitMQ comes with default built-in settings. Those can be entirely
-sufficient in some environment (e.g. development and QA).
+sufficient in some environments (e.g. development and QA).
 For all other cases, as well as [production deployment tuning](./production-checklist),
 there is a way to configure many things in the broker as well as [plugins](./plugins).
 
@@ -293,7 +293,7 @@ cannot express. This is covered in more detail in the following sections.
   </tbody>
 </table>
 
-Compare this examplary `rabbitmq.conf` file
+Compare this exemplary `rabbitmq.conf` file
 
 ```ini
 # A new style format snippet. This format is used by rabbitmq.conf files.
@@ -396,7 +396,7 @@ Use `.conf` as file extension for the new style config format, e.g. `/etc/rabbit
 ### Value Escaping
 
 :::important
-Lines that use escaped values must not contain any (in particularly trailing) comments. Please any comments necessary
+Lines that use escaped values must not contain any (in particular trailing) comments. Place any comments necessary
 above the line instead.
 :::
 
@@ -487,7 +487,7 @@ environment variable.
 ### Location of rabbitmq.conf, advanced.config and rabbitmq-env.conf {#config-location}
 
 Default configuration file location is distribution-specific. RabbitMQ packages or nodes will not create
-any configuration files. Users and deployment tool should use the following locations when creating the files:
+any configuration files. Users and deployment tools should use the following locations when creating the files:
 
 <table>
   <thead>
@@ -621,7 +621,7 @@ rabbitmq-diagnostics environment -n [node name]
 The command above will print applied configuration for every application (RabbitMQ, plugins, libraries) running on the node.
 Effective configuration is computed using the following steps:
 
- * `rabbitmq.conf` is translated into the internally used (advanced) config format. These configuration is merged into the defaults
+ * `rabbitmq.conf` is translated into the internally used (advanced) config format. This configuration is merged into the defaults
  * `advanced.config` is loaded if present, and merged into the result of the step above
 
 Effective configuration should be verified together with [config file location](#verify-configuration-config-file-location).
@@ -914,7 +914,7 @@ disk_free_limit.absolute = 50MB
 
       <div>
 				The level can be one of `error` (only errors are
-				logged), `warning` (only errors and warning are
+				logged), `warning` (only errors and warnings are
 				logged), `info` (errors, warnings and informational
 				messages are logged), or `debug` (errors, warnings,
         informational messages and debugging messages are
@@ -1502,7 +1502,7 @@ cluster_tags.environment = production
 ```
 
 To retrieve a list of tags, list [global runtime parameters](./parameters) or fetch a global runtime parameter
-named `cluster_tags`, or use [`rabbitmqadmin` v2](./management-cli)'s `snow overview`command.
+named `cluster_tags`, or use [`rabbitmqadmin` v2](./management-cli)'s `show overview` command.
 
 <Tabs groupId="examples">
 <TabItem value="rabbitmqadmin" label="rabbitmqadmin v2" default>
@@ -1750,7 +1750,7 @@ the passphrase is still configured in `advanced.config`:
 
 ### Migrating From `advanced.config` to `rabbitmq.conf`
 
-Values that we originally encrypted to be used `advanced.config`
+Values that were originally encrypted to be used in `advanced.config`
 can be moved to `rabbitmq.conf`.
 
 `rabbitmqctl encode` will produce `{encrypted, Value}` pairs for `advanced.config`. They must be
@@ -1865,7 +1865,7 @@ These defaults can be changed in the configuration file:
 ].
 ```
 
-If any of the values are overrideen, their equivalents must be used when ecnrypting
+If any of the values are overridden, their equivalents must be used when encrypting
 values using [CLI tools](./cli):
 
 <Tabs groupId="examples">
@@ -1897,8 +1897,8 @@ Certain server parameters can be configured using environment variables:
 
 ### Path and Directory Name Restrictions {#directory-and-path-restrictions}
 
-Some of the environment variable configure paths and locations (node's base or data directory, [plugin source and expansion directories](./plugins),
-and so on). Those paths have must exclude a number of characters:
+Some of the environment variables configure paths and locations (node's base or data directory, [plugin source and expansion directories](./plugins),
+and so on). Those paths must exclude a number of characters:
 
  * `*` and `?` (on Linux, macOS, BSD and other UNIX-like systems)
  * `^` and `!` (on Windows)
@@ -2127,7 +2127,7 @@ More variables are covered in the [File and Directory Locations guide](./relocat
     <td>
       Main RabbitMQ config file path, for example,
       `/etc/rabbitmq/rabbitmq.conf` or `/data/configuration/rabbitmq.conf` for new style configuration format files.
-      If classic config format it used, the extension must be `.config`
+      If classic config format is used, the extension must be `.config`
 
       <div>
         <strong>Default</strong>:
@@ -2152,7 +2152,7 @@ More variables are covered in the [File and Directory Locations guide](./relocat
     <td>RABBITMQ_CONFIG_FILES</td>
     <td>
       Path to a directory of RabbitMQ configuration files in the new-style (.conf) format.
-      The files will be loaded in alphabetical order. Prefixing each files with a number
+      The files will be loaded in alphabetical order. Prefixing each file with a number
       is a common practice.
 
       <div>
@@ -2494,7 +2494,7 @@ More variables are covered in the [File and Directory Locations guide](./relocat
       This environment variable is <strong>only meant to be used in development and CI environments</strong>.
       This has the same meaning as `default_user` in `rabbitmq.conf` but higher
       priority. This option may be more convenient in cases where providing a config file is impossible,
-      and environment variables is the only way to <a href="./access-control#seeding">seed a user</a>.
+      and environment variables are the only way to <a href="./access-control#seeding">seed a user</a>.
 
       <div>
         <strong>Default</strong>: (none)
@@ -2508,7 +2508,7 @@ More variables are covered in the [File and Directory Locations guide](./relocat
       This environment variable is <strong>only meant to be used in development and CI environments</strong>.
       This has the same meaning as `default_pass` in `rabbitmq.conf` but higher
       priority. This option may be more convenient in cases where providing a config file is impossible,
-      and environment variables is the only way to <a href="./access-control#seeding">seed a user</a>.
+      and environment variables are the only way to <a href="./access-control#seeding">seed a user</a>.
 
       <div>
         <strong>Default</strong>: (none)
@@ -2522,7 +2522,7 @@ More variables are covered in the [File and Directory Locations guide](./relocat
       This environment variable is <strong>only meant to be used in development and CI environments</strong>.
       This has the same meaning as `default_vhost` in `rabbitmq.conf` but higher
       priority. This option may be more convenient in cases where providing a config file is impossible,
-      and environment variables is the only way to <a href="./access-control#seeding">seed users</a> and virtual hosts.
+      and environment variables are the only way to <a href="./access-control#seeding">seed users</a> and virtual hosts.
 
       <div>
         <strong>Default</strong>: (none)

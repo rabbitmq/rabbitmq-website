@@ -33,7 +33,7 @@ do not mesh well with the use of a configuration file:
  * If they are likely to change at run time
 
 Such values in RabbitMQ are stored as [runtime parameters](./parameters).
-Policies is one example of how runtime parameter are used.
+Policies is one example of how runtime parameters are used.
 
 This guide focuses on policies and operator policies.
 
@@ -279,7 +279,7 @@ to what priorities various policies use.
 
 In some cases we might want to apply more than one policy
 definition to a resource. For example we might need a queue to
-be federated and has message TTL. At most one policy will apply to a
+be federated and have message TTL. At most one policy will apply to a
 resource at any given time, but we can apply multiple
 definitions in that policy.
 
@@ -292,7 +292,7 @@ See [Updating Policies](#updating) below as well.
 A federation policy definition would require an <em>upstream set</em>
 to be specified, so we would need the `federation-upstream-set`
 key in our definition. On the other hand to define some queues as TTL-enabled,
-we would need the TTL-related keys key to be defined as well for the
+we would need the TTL-related key to be defined as well for the
 policy. The policy definition is just a JSON object and can have multiple
 keys combined in the same policy definition.
 
@@ -531,7 +531,7 @@ and (optionally) a new priority but the same original name will update it.
 :::important
 
 The effects of new settings on queues, streams and exchanges will take a moment to become effective,
-in particular for clusters with a large number of entites (say, thousands).
+in particular for clusters with a large number of entities (say, thousands).
 
 :::
 
@@ -558,7 +558,7 @@ rabbitmqadmin.exe --vhost "vh-1" policies delete_definition_keys --name "cq.poli
 </Tabs>
 
 
-The `--definitions-keys` parameter accepts a single definition key or a command-separated list of keys.
+The `--definitions-keys` parameter accepts a single definition key or a comma-separated list of keys.
 
 To perform the same operation across all policies in a virtual host, use [`rabbitmqadmin policies delete_definition_keys_from_all_in`](./management-cli):
 
@@ -993,7 +993,7 @@ and (optionally) a new priority but the same original name will update it.
 :::important
 
 The effects of new settings on queues, streams and exchanges will take a moment to become effective,
-in particular for clusters with a large number of entites (say, thousands).
+in particular for clusters with a large number of entities (say, thousands).
 
 :::
 
@@ -1024,7 +1024,7 @@ rabbitmqadmin.exe --vhost "vh-1" operator_policies delete_definition_keys ^
 </Tabs>
 
 
-The `--definitions-keys` parameter accepts a single definition key or a command-separated list of keys.
+The `--definitions-keys` parameter accepts a single definition key or a comma-separated list of keys.
 
 To perform the same operation across all policies in a virtual host, use [`rabbitmqadmin operator_policies delete_definition_keys_from_all_in`](./management-cli):
 

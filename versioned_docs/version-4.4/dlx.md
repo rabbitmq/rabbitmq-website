@@ -302,7 +302,7 @@ those that exceed the [delivery limit](./quorum-queues#poison-message-handling).
 Dead-lettering is a form of message publishing, and as any form of publishing,
 it can fail in certain scenarios. For example, if dead lettering is
 configured to use a quorum queue that does not have an online quorum,
-the publishing will fail, and the node perfoming dead lettering will log
+the publishing will fail, and the node performing dead lettering will log
 a message similar to the following:
 
 ```

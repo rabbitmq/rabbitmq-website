@@ -42,7 +42,7 @@ frame length.
 
 The default is usually much higher than a practically possible JWT token length,
 for example, for AMQP 0-9-1 and the [RabbitMQ Stream Protocol](./stream) the default
-is 128 kB. However, the maximum frame limit can be overriden [via `rabbitmq.conf`](./configure) and via client library configuration.
+is 128 kB. However, the maximum frame limit can be overridden [via `rabbitmq.conf`](./configure) and via client library configuration.
 
 If a long token is provided by a client and a lower limit is configured, the connection will be refused with
 a "frame length exceeded", "frame is too large" and similar error messages
@@ -110,7 +110,7 @@ These are the most common reasons for this issue:
 * The endpoint has a [TLS certificate not trusted](./ssl#peer-verification) by the browser
 * The browser is blocking access due to a [CORS](https://en.wikipedia.org/wiki/Cross-origin_resource_sharing) policy
 
-The quickest way to identity the root cause is by opening the browser's JavaScript console and searching for `net::ERR_`.
+The quickest way to identify the root cause is by opening the browser's JavaScript console and searching for `net::ERR_`.
 The most likely errors are:
 
 * `net::ERR_CONNECTION_REFUSED`: the endpoint is down or is unreachable
@@ -123,7 +123,7 @@ Access to fetch at 'https://<the_issuer_url>>/.well-known/openid-configuration' 
 '<rabbitmq_url_to_management_ui>' has been blocked by CORS policy
 ```
 
-then the browser is blocking the response returned by the endpoint and therefore it is not being delivered it to the management UI.
+then the browser is blocking the response returned by the endpoint and therefore it is not being delivered to the management UI.
 This is due to a [CORS](https://en.wikipedia.org/wiki/Cross-origin_resource_sharing) policy.
 Ask the administrator of the Identity Provider to add the management UI's URL to the list of allowed **origins**.
 
@@ -173,7 +173,7 @@ This issue occurs when the token does not have enough scopes or permissions to a
 * `rabbitmq.tag:policymaker`.
 
 Follow these steps to find out which scopes or permissions are carried in the token:
-1. Open your browwser's developer tool (for example, in Chrome or Firefox, right-click on the page and click on *Inspect* menu option)
+1. Open your browser's developer tool (for example, in Chrome or Firefox, right-click on the page and click on *Inspect* menu option)
 2. Go to the *Application* tab
 3. Select the option *Storage* > *Local Storage* in the left panel
 4. Click on the tree option which matches the URL of the management UI

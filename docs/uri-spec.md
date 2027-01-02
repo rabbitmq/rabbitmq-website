@@ -170,7 +170,7 @@ also see the section on "Security Considerations" below.
 The virtual host (vhost) component is used as the basis for the
 virtual-host field of the <code>connection.open</code> AMQP 0-9-1 method.  Any
 percent-encoded octets in the vhost should be decoded before
-the it is passed to the server.
+it is passed to the server.
 
 Note that:
 
@@ -217,7 +217,7 @@ Furthermore, an application may follow different strategies
 for different components.
 
 For example, the URI "amqp://", in which all components are
-absent, might result in an client library using a set
+absent, might result in a client library using a set
 of defaults which correspond to a connection to a local RabbitMQ
 server, authenticating as a guest user.  This would be
 convenient for development purposes.
@@ -225,9 +225,9 @@ convenient for development purposes.
 ## The "amqps" URI scheme
 
 The "amqps" URI scheme is used to instruct a client
-to make an secured connection to the server.
+to make a secured connection to the server.
 
-The AMQP 0-9-1 specification assume that the
+The AMQP 0-9-1 specification assumes that the
 underlying transport layer provides reliable
 byte stream-oriented virtual circuits.  When it is not
 necessary to secure the traffic on the network, TCP/IP
@@ -277,7 +277,7 @@ of a URI without any increase in security. For this
 reason, this specification overrides RFC3986's deprecation
 of passwords within the userinfo component.
 
-Developers should feel free use the password component
+Developers should feel free to use the password component
 whenever this does not impact security.  Nonetheless, they
 should be aware that the contents of the password component
 may be sensitive, and they should avoid leaking it (e.g. the

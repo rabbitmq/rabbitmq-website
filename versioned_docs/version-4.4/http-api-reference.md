@@ -42,7 +42,7 @@ See [rabbitmqadmin v2, a Command Line Tool for the HTTP API](./management-cli) t
 
 ## Overview {#overview}
 
-<p>All HTTP API API endpoints will serve only resources
+<p>All HTTP API endpoints will serve only resources
 of type <code>application/json</code>, and will require HTTP basic
 authentication (using the standard RabbitMQ user database). The
 default user is guest/guest.</p>
@@ -706,7 +706,7 @@ Payload example:
 ### DELETE /api/exchanges/\{_vhost_\}/\{_name_\}
 
 Deletes an exchange. Set the `if-unused` query parameter to `true`
-to make the operaion a no-op if the exchange is bound to a queue
+to make the operation a no-op if the exchange is bound to a queue
 or as a source to another exchange
 
 ### GET /api/exchanges/\{_vhost_\}/\{_name_\}/bindings/source
@@ -798,7 +798,7 @@ Default page size is 100, maximum supported page size is 500.
 
 ### GET /api/queues/\{_vhost_\}
 
-A list of all queues in the given virtual host containing all available information about the queues (over 50 fields per queue)..
+A list of all queues in the given virtual host containing all available information about the queues (over 50 fields per queue).
 
 Use <a href="#pagination">pagination parameters</a> to list queues,
 otherwise this endpoint can produce very large JSON responses and waste a lot of bandwidth and CPU resources.
@@ -891,7 +891,7 @@ If the `truncate` key is set to a value in bytes, messages longer than the value
 
 :::danger
 
-This endpoint intended for development and troubleshooting only, not for production.
+This endpoint is intended for development and troubleshooting only, not for production.
 In production, use a messaging or streaming protocol client library instead.
 
 :::
@@ -1157,7 +1157,7 @@ but other mechanisms like client certificates may be used.
 Setting `password_hash` to an empty string (`""`) will ensure the
 user cannot use a password to log in.
 
-The hash function can be overriden using the `hashing_algorithm`
+The hash function can be overridden using the `hashing_algorithm`
 key. Currently recognised algorithms are `rabbit_password_hashing_sha256`,
 `rabbit_password_hashing_sha512`, and `rabbit_password_hashing_md5`.
 
@@ -1464,7 +1464,7 @@ All the keys in the example are mandatory.
 
 :::important
 
-Only one policy applies or a queue, stream or exchange at a time.
+Only one policy applies to a queue, stream or exchange at a time.
 
 When multiple policies have conflicting priorities, a random one will be applied.
 This scenario therefore [must be avoided](./policies#priorities).
@@ -1526,7 +1526,7 @@ All the keys in the example are mandatory.
 
 :::important
 
-Only one policy applies or a queue, stream or exchange at a time.
+Only one policy applies to a queue, stream or exchange at a time.
 
 When multiple policies have conflicting priorities, a random one will be applied.
 This scenario therefore [must be avoided](./policies#priorities).
@@ -1600,7 +1600,7 @@ Clears (removes) a [virtual host limit](./vhosts#limits).
 
 Provides status for all federation links across all virtual hosts in the cluster.
 
-This endpoint will only be available the `rabbitmq_federation_management` plugin is enabled.
+This endpoint will only be available if the `rabbitmq_federation_management` plugin is enabled.
 
 Relevant documentation guide: [Federation](./federation/).
 
@@ -1608,7 +1608,7 @@ Relevant documentation guide: [Federation](./federation/).
 
 Provides status for all federation links in the given virtual host.
 
-This endpoint will only be available the `rabbitmq_federation_management` plugin is enabled.
+This endpoint will only be available if the `rabbitmq_federation_management` plugin is enabled.
 
 Relevant documentation guide: [Federation](./federation/).
 
@@ -1755,7 +1755,7 @@ intermediary or any CA).
 Responds a 200 OK if all certificates are valid (have not expired),
 otherwise responds with a 503 Service Unavailable.
 
-This health assumes that
+This health check assumes that
 
 <ul>
   <li>All certificates included in the PEM bundles on the nodes are relevant to RabbitMQ clients, plugins or encrypted inter-node communication</li>
@@ -1779,7 +1779,7 @@ Relevant documentation guides: <a href="./networking">Networking</a>.
 
 ### GET /api/health/checks/protocol-listener/\{_protocols_\}
 
-Responds a 200 OK if if all given protocols have active listeners,
+Responds a 200 OK if all given protocols have active listeners,
 otherwise responds with a 503 Service Unavailable. Multiple protocols
 may be provided by separating the names with commas.
 
@@ -1789,7 +1789,7 @@ example `amqps` or `mqtts`.
 
 ### GET /api/health/checks/virtual-hosts
 
-Responds a 200 OK if all virtual hosts and running on the target node,
+Responds a 200 OK if all virtual hosts are running on the target node,
 otherwise responds with a 503 Service Unavailable.
 
 ### GET /api/health/checks/node-is-quorum-critical
@@ -1825,7 +1825,7 @@ responds with a 503 Service Unavailable. This check combines:
 
 So this check will only return 200 OK if the target node is in service,
 an AMQP or AMQPS listener is available and the target node has fewer active
-AMQP and AMQPS connections that its configured limit.
+AMQP and AMQPS connections than its configured limit.
 
 ### GET /api/rebalance/queues
 
@@ -2755,7 +2755,7 @@ Below are the query parameters that can be used.
       <tr>
         <td><code>http://localhost:15672/api/exchanges?page=1&page_size=100&name=%5Eamq&use_regex=true&pagination=true</code></td>
         <td>
-          Filter the first exchanges page, 100 elements, with named filtered using the regular expression "^amq"
+          Filter the first exchanges page, 100 elements, with names filtered using the regular expression "^amq"
         </td>
       </tr>
     </tbody>

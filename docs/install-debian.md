@@ -157,7 +157,7 @@ apt repositories:
 </table>
 
 This guide will focus on the <a href="#apt-quick-start">apt repositories maintained by Team RabbitMQ</a>
-as well as the repositories on <a href="#apt-launchpad-erlang">on Launchpad</a>.
+as well as the repositories <a href="#apt-launchpad-erlang">on Launchpad</a>.
 
 
 ## Apt with Team RabbitMQ's Repositories: a Quick Start Script {#apt-quick-start}
@@ -724,7 +724,7 @@ the supported limits and other directives.
 
 ### With Docker
 
-To configure kernel limits for Docker contains, use the `"default-ulimits"` key in [Docker daemon configuration file](https://docs.docker.com/engine/reference/commandline/dockerd/#daemon-configuration-file).
+To configure kernel limits for Docker containers, use the `"default-ulimits"` key in [Docker daemon configuration file](https://docs.docker.com/engine/reference/commandline/dockerd/#daemon-configuration-file).
 The file has to be installed on Docker hosts at `/etc/docker/daemon.json`:
 
 ```json
@@ -895,14 +895,14 @@ They **cannot** be used with Debian distributions.
 :::
 
 Standard Debian and Ubuntu repositories tend to provide outdated versions of Erlang/OTP. Team RabbitMQ maintains
-several apt repositories that includes [packages of latest Erlang/OTP releases](https://launchpad.net/~rabbitmq/)
+several apt repositories that include [packages of latest Erlang/OTP releases](https://launchpad.net/~rabbitmq/)
 on Launchpad:
 
  * For [the latest Erlang](https://launchpad.net/~rabbitmq/+archive/ubuntu/rabbitmq-erlang) major supported by RabbitMQ
  * For [Erlang 27.x](https://launchpad.net/~rabbitmq/+archive/ubuntu/rabbitmq-erlang-27)
  * For [Erlang 26.x](https://launchpad.net/~rabbitmq/+archive/ubuntu/rabbitmq-erlang-26)
 
-The Erlang repositores on Launchpad currently target the following Ubuntu distributions:
+The Erlang repositories on Launchpad currently target the following Ubuntu distributions:
 
  * Ubuntu 26.04 (Resolute), using the Ubuntu 24.04 (Noble) repository
  * Ubuntu 24.04 (Noble)

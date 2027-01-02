@@ -35,7 +35,7 @@ accessing files on disk, and so on. This results in failures that are sporadic a
 It is **highly recommended** that RabbitMQ processes, ports, the Windows service, and node data
 directory are all excluded from scanning by such tools.
 
-An even better option would to be run RabbitMQ nodes on dedicated hosts with a configured
+An even better option would be to run RabbitMQ nodes on dedicated hosts with a configured
 firewall but without any anti-virus software.
 
 ## Environment Variables and the Windows Service {#env-vars-windows-service}

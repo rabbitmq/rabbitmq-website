@@ -47,7 +47,7 @@ When a virtual host is created, a number of pre-declared exchanges will be autom
 Every exchange must have a name.
 
 One special exchange called the default exchange (see below) uses
-an empty string for its name when its specified as the [publishing](./publishers) target.
+an empty string for its name when it's specified as the [publishing](./publishers) target.
 
 In other contexts, say, [permission management](./access-control), the same exchange
 can be referred to as `"amq.default"` but this name cannot be used when publishing messages.
@@ -79,7 +79,7 @@ Exchange types can be provided by [plugins](./plugins/).
 ### Fanout
 
 Fanout exchanges route a copy of every message published to them to every queue, stream or exchange
-bound to it. The message's routing key is competely ignored.
+bound to it. The message's routing key is completely ignored.
 
 See [tutorial 3](https://www.rabbitmq.com/tutorials) to see how this exchange type is used.
 
@@ -181,7 +181,7 @@ routing behavior.
 
 :::
 
-To avoid the aforementioned problem, only using durable ([replicated](./quorum-queues/) or not) queues, optionally with a reasonably short [TTL](./ttl), and streams,
+To avoid the aforementioned problem, only use durable ([replicated](./quorum-queues/) or not) queues, optionally with a reasonably short [TTL](./ttl), and streams,
 and limit the use of transient queues, for example, to publishing using the default exchange.
 
 
@@ -198,12 +198,12 @@ Per AMQP 0-9-1 spec, every virtual host contains a number of pre-declared exchan
 ### System Exchanges
 
  * `amq.rabbitmq.log` is a system topic exchange used by an [opt-in logging feature](./logging#log-exchange)
- * `amq.rabbitmq.event` is a system topic exchanged used by the [internal events mechanism](./logging#internal-events)
+ * `amq.rabbitmq.event` is a system topic exchange used by the [internal events mechanism](./logging#internal-events)
 
 
 ## Exchange Properties {#properties}
 
-Exchanges have several key properties that can be specified at declaration times
+Exchanges have several key properties that can be specified at declaration time
 
 ### Durability {#durability}
 
@@ -284,10 +284,10 @@ messages to the destination exchange.
 :::note
 
 For efficiency reasons, a message published to a source exchange that has E2E bindings will be routed
-only once using the total set of available bindings on both on the source and all the
+only once using the total set of available bindings on both the source and all the
 destination exchanges bound to it.
 
-In other words, E2E bindings do not republish messages, they are a routing extension that respect
+In other words, E2E bindings do not republish messages, they are a routing extension that respects
 the types of both the source and the destination exchange.
 
 This means that the destination exchange's ingress (inbound) message rate metric won't be updated.
@@ -311,7 +311,7 @@ or collecting [unroutable messages](./publishers#unroutable).
 RabbitMQ provides a number of built-in exchanges for logging and audit purposes:
 
  * `amq.rabbitmq.log` is a system topic exchange used by an [opt-in logging feature](./logging#log-exchange)
- * `amq.rabbitmq.event` is a system topic exchanged provided by a built-in plugin and used by the [internal events mechanism](./logging#internal-events)
+ * `amq.rabbitmq.event` is a system topic exchange provided by a built-in plugin and used by the [internal events mechanism](./logging#internal-events)
  * `amq.rabbitmq.trace` is used by the [message tracing mechanism](./firehose)
 
 Both exchanges make it possible to develop custom log collection and auditing applications

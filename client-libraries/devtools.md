@@ -18,7 +18,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# Clients Libraries and Developer Tools
+# Client Libraries and Developer Tools
 
 ## Overview {#overview}
 
@@ -235,7 +235,7 @@ Miscellaneous projects:
 
 ## Visualisation {#viz}
 
- * [RabbitGUI](https://rabbitgui.com), a tool for vizualizing and managing dead letter queues.
+ * [RabbitGUI](https://rabbitgui.com), a tool for visualizing and managing dead letter queues.
  * [Warren](https://warrenops.io), a Web UI for browsing dead-lettered messages
  * [LibreDB Studio](https://github.com/libredb/libredb-studio), an open source web database IDE that browses virtual hosts, queues, exchanges and streams over the HTTP API and reads stream messages without consuming them (RabbitMQ 4.2 and later)
 

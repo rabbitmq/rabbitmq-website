@@ -155,7 +155,7 @@ sent. This mode trades off higher throughput (as long as the
 consumers can keep up) for reduced safety of delivery and
 consumer processing. This mode is often referred to as
 "fire-and-forget".  Unlike with manual acknowledgement
-model, if consumers's TCP connection or channel is closed
+model, if consumer's TCP connection or channel is closed
 before successful delivery, the message sent by the server will be lost.
 Therefore, automatic message acknowledgement <strong>should be considered unsafe</strong>
 and not suitable for all workloads.
@@ -178,7 +178,7 @@ that can process deliveries efficiently and at a steady rate.
 API methods used for delivery acknowledgement are usually exposed as operations on a channel in client libraries.
 Java client users will use `Channel#basicAck` and `Channel#basicNack`
 to perform a `basic.ack` and `basic.nack`, respectively. Here's a Java
-client examples that demonstrates a positive acknowledgement:
+client example that demonstrates a positive acknowledgement:
 
 ```java
 // this example assumes an existing channel instance
@@ -473,7 +473,7 @@ of unacknowledged messages on a channel.
 :::important
 
 Message sources, such as [queues](./queues) and [streams](./streams), can still introduce
-finite limits that make "unlimited prefetch" on a channel obey a certain limit in the absense
+finite limits that make "unlimited prefetch" on a channel obey a certain limit in the absence
 of delivery confirmation from consumers.
 
 For example, [quorum queues](./quorum-queues/) cap consumer prefetch maximum
@@ -543,12 +543,12 @@ a consumer can receive a message that was previously delivered to another consum
 ### Client Errors: Double Acking and Unknown Tags {#consumer-acks-double-acking}
 
 Should a client acknowledge the same delivery tag more than once,
-RabbitMQ will result a channel error such as `PRECONDITION_FAILED - unknown delivery tag 100`.
+RabbitMQ will result in a channel error such as `PRECONDITION_FAILED - unknown delivery tag 100`.
 The same channel exception will be thrown if an unknown delivery tag is used.
 
 Another scenario in which the broker will complain about an "unknown delivery tag" is when
 an acknowledgement, whether positive or negative, is attempted on a channel different from
-that on which the delivery was received on. Deliveries must be acknowledged on the same
+that on which the delivery was received. Deliveries must be acknowledged on the same
 channel.
 
 

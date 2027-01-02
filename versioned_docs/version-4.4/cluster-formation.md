@@ -80,7 +80,7 @@ A more specific example:
 rabbitmq-plugins --offline enable rabbitmq_peer_discovery_k8s
 ```
 
-A node with configuration settings that belong a non-enabled peer discovery plugin will fail
+A node with configuration settings that belong to a non-enabled peer discovery plugin will fail
 to start and report those settings as unknown.
 
 ### Specifying the Peer Discovery Mechanism {#peer-discovery-configuring-mechanism}
@@ -148,11 +148,11 @@ will be performed. This is true for all backends.
 
 ## Cluster Formation and Feature Availability {#formation-and-availability}
 
-As a general rule, a cluster that is only been partly formed, that is, only a subset of
+As a general rule, a cluster that has only been partly formed, that is, only a subset of
 nodes has joined it **must be considered fully available** by clients.
 
 Individual nodes will accept [client connections](./connections) before the cluster is formed. In such cases,
-clients should be prepared to certain features not being available. For instance, [quorum queues](./quorum-queues)
+clients should be prepared for certain features not being available. For instance, [quorum queues](./quorum-queues)
 won't be available unless the number of cluster nodes matches or exceeds the quorum of configured replica count.
 
 Features behind [feature flags](./feature-flags) may also be unavailable until cluster formation completes.
@@ -382,7 +382,7 @@ If region is left unconfigured, `us-east-1` will be used by default.
 Sensitive values in configuration file can optionally [be encrypted](./configure#configuration-encryption).
 
 If an [IAM role is assigned to EC2 instances](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-./ec2) running RabbitMQ nodes,
-a policy has to be used to [allow said instances use EC2 Instance Metadata Service](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstances.html).
+a policy has to be used to [allow said instances to use EC2 Instance Metadata Service](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstances.html).
 When the plugin is configured to use Autoscaling group members,
 a policy has to [grant access to describe autoscaling group members](https://docs.aws.amazon.com/autoscaling/ec2/userguide/control-access-using-iam.html) (instances).
 Below is an example of a policy that covers both use cases:
@@ -788,7 +788,7 @@ cluster_formation.consul.svc_ttl = 30
 cluster_formation.consul.include_nodes_with_warnings = true
 ```
 
-#### Opting Out of Regisration
+#### Opting Out of Registration
 
 If the configured backend supports registration,
 nodes unregister when they are instructed to stop.
@@ -1145,7 +1145,7 @@ cluster_formation.etcd.ssl_options.ciphers.12 = DHE-DSS-AES128-GCM-SHA256
 ## Race Conditions During Initial Cluster Formation {#initial-formation-race-condition}
 
 For successful cluster formation, only one node should form the cluster initially, that is,
-start as a standalone node and initializing its database. If this was not the case, multiple
+start as a standalone node and initialize its database. If this was not the case, multiple
 clusters would be formed instead of just one, violating operator expectations.
 
 Consider a deployment where the entire cluster is provisioned at once and all nodes start in parallel.
@@ -1232,7 +1232,7 @@ cluster_formation.node_cleanup.interval = 90
 ```
 
 Some backends (Consul, etcd) support node health checks or TTL. These checks
-should not to be confused with [monitoring health checks](./monitoring#health-checks).
+should not be confused with [monitoring health checks](./monitoring#health-checks).
 They allow peer discovery services (such as etcd or Consul) keep track of what
 nodes are still around (have checked in recently).
 
@@ -1274,7 +1274,7 @@ of its cluster. Monitoring systems and operators won't be immediately aware of t
 
 ## Peer Discovery Failures and Retries {#discovery-retries}
 
-In latest releases if a peer discovery attempt fail, it will be retried up to a certain number
+In latest releases if a peer discovery attempt fails, it will be retried up to a certain number
 of times with a delay between each attempt. This is similar to the peer sync retries nodes
 perform [when they come online after a restart](./clustering#restarting).
 

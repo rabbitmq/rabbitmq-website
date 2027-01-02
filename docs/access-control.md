@@ -98,7 +98,7 @@ this default user will not be created.
 
 It is **highly recommended** to [pre-configure a new user with a generated username and password](#seeding) or [delete](./man/rabbitmqctl.8#delete_user)
 the `guest` user or at least [change its password](./man/rabbitmqctl.8#change_password)
-to reasonably secure generated value that won't be known to the public.
+to a reasonably secure generated value that won't be known to the public.
 
 
 ## Authentication: Who Do You Say You Are? {#authentication}
@@ -602,12 +602,12 @@ perform permission checks.
 
 #### On Passive Declarations {#passive-declarations}
 
-Passive declarations (`exchange.declare` and `queue.declare` with the `passive` filed set to `true`) are commonly used by
+Passive declarations (`exchange.declare` and `queue.declare` with the `passive` field set to `true`) are commonly used by
 clients to verify that a resource exists before using it, without any modifications.
 
 Starting with RabbitMQ `4.3.1`, passive declarations require the user to have **at least one permission**
 on the target resource (the exchange or the queue). Any of `configure`, `write`, or `read` is sufficient;
-unlike a non-passive declaration, which specifically require the `configure` permission
+unlike a non-passive declaration, which specifically requires the `configure` permission
 since they will (re)declare the resource.
 </TabItem>
 
@@ -631,7 +631,7 @@ perform permission checks.
 | bind queue to exchange        |                   |           | queue                  | exchange          |
 | unbind queue from exchange    |                   |           | queue                  | exchange          |
 | get queue                     |                   |           |                        |                   |
-| attach (sender)               | exchange addresss |           | exchange               |                   |
+| attach (sender)               | exchange address  |           | exchange               |                   |
 | attach (sender)               | queue address     |           | exchange (amq.default) |                   |
 | attach (receiver)             |                   |           |                        | queue             |
 

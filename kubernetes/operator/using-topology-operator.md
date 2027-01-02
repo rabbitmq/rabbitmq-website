@@ -113,7 +113,7 @@ spec:
 
 ### Important Information about Forbidden Cross-Namespace Objects {#namespace-scope-note}
 
-If topology objects, for example `Queue`, target a `RabbitmqCluster`, and such `RabbitmqCluster` do not allow requests from the topology object's
+If topology objects, for example `Queue`, target a `RabbitmqCluster`, and such `RabbitmqCluster` does not allow requests from the topology object's
 namespace, a [status condition](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-conditions) is created with an error message,
 and the object **is not reconciled**, until it is updated.
 
@@ -128,7 +128,7 @@ updated** to trigger a reconciliation; for example, by adding a label to the `Qu
 * This feature is released since Messaging Topology Operator `1.4.0`.
 
 :::important
-Note that `spec.rabbitmqClusterReference` is an immutable field. For exampe, `connectionSecret`
+Note that `spec.rabbitmqClusterReference` is an immutable field. For example, `connectionSecret`
 name cannot be updated once created
 :::
 
@@ -196,7 +196,7 @@ spec:
       # has to be an existing secret in the namespace specified in rabbitmqClusterReference.namespace
       name: my-rabbit-creds
 ```
-Note that `spec.rabbitmqClusterReference` is an immutable field. For exampe, `connectionSecret`
+Note that `spec.rabbitmqClusterReference` is an immutable field. For example, `connectionSecret`
 name cannot be updated once created.
 
 ### Cross-Namespace connection secret
@@ -969,7 +969,7 @@ Name: "example", Namespace: "rabbitmq-system"
 for: "test-queue.yaml": admission webhook "vqueue.kb.io" denied the request: Queue.rabbitmq.com "example" is forbidden: spec.name: Forbidden: updates on name, vhost, and rabbitmqClusterReference are all forbidden
 ```
 
-Properties that cannot be updated is documented in the [Messaging Topology Operator API docs](https://github.com/rabbitmq/messaging-topology-operator/blob/main/docs/api/rabbitmq.com.ref.asciidoc).
+Properties that cannot be updated are documented in the [Messaging Topology Operator API docs](https://github.com/rabbitmq/messaging-topology-operator/blob/main/docs/api/rabbitmq.com.ref.asciidoc).
 
 ## Delete a Resource {#delete}
 
@@ -1009,7 +1009,7 @@ Operator will delete the custom resource without trying to delete the RabbitMQ o
 
 Messaging Topology Operator does not work for RabbitmqCluster deployed with importing definitions. The Operator reads the default user secret
 set in RabbitmqCluster status `status.binding`, if the RabbitmqCluster is deployed with imported definitions, definitions will overwrite the
-default user credentials and may cause Messaging Topology Operator not be able to access the RabbitmqCluster. To get around this issue, either
+default user credentials and may cause Messaging Topology Operator not to be able to access the RabbitmqCluster. To get around this issue, either
 you can create a RabbitmqCluster without importing definitions, or you can manually update the default user kubernetes secret to the actual
 user credentials set in the definitions.
 
@@ -1021,7 +1021,7 @@ the Operator.
 
 ## (Optional) Use HashiCorp Vault {#vault}
 
-If the RabbitmqClusters managed by the Messaging Topology Operator are configured to store their default user credentials in Vault, there are some additional steps requires to configure Messaging Topology Operator. Follow this [Vault dedicated guide](./vault-topology-operator) to configure the operator.
+If the RabbitmqClusters managed by the Messaging Topology Operator are configured to store their default user credentials in Vault, there are some additional steps required to configure Messaging Topology Operator. Follow this [Vault dedicated guide](./vault-topology-operator) to configure the operator.
 
 ## Configure Log Level for the Operator {#operator-log}
 
@@ -1072,7 +1072,7 @@ spec:
 ...
 ```
 
-Recreating a deleted queue will *not recovery any messages*.
+Recreating a deleted queue will *not recover any messages*.
 
 Note that this frequency applies to all topology objects managed by the Operator.
 Depending on how many objects you've created with Topology Operator, reconciling all objects in a frequency
