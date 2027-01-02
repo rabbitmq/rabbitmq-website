@@ -95,6 +95,9 @@
 ### <b class="Sy">e</b> {#e~2}
           </dt>
           <dd>to indicate that it is implicitly enabled</dd>
+          <dt >
+### <b class="Sy">!</b> {#!}
+          </dt>
           <dd>to indicate that it is enabled but missing and thus not operational</dd>
         </dl>
         <p class="Pp">The second indicator can be:</p>
@@ -144,7 +147,7 @@
           </dt>
           <dd>Treat a failure to connect to the running broker as fatal.</dd>
           <dt><var class="Ar">plugin</var></dt>
-          <dd>One or more plugins to enable.</dd>
+          <dd>One or more plugins to enable separated by a space.</dd>
         </dl>
         <p class="Pp">Enables the specified plugins and all their dependencies.</p>
         <p class="Pp">For example, this command enables the "shovel" and "management" plugins and all their dependencies:</p>
@@ -167,7 +170,7 @@
           </dt>
           <dd>Treat a failure to connect to the running broker as fatal.</dd>
           <dt><var class="Ar">plugin</var></dt>
-          <dd>One or more plugins to disable.</dd>
+          <dd>One or more plugins to disable separated by a space.</dd>
         </dl>
         <p class="Pp">Disables the specified plugins and all their dependencies.</p>
         <p class="Pp">For example, this command disables "rabbitmq_management" and all plugins that depend on it:</p>
@@ -190,7 +193,7 @@
           </dt>
           <dd>Treat a failure to connect to the running broker as fatal.</dd>
           <dt><var class="Ar">plugin</var></dt>
-          <dd>Zero or more plugins to disable.</dd>
+          <dd>Zero or more plugins to enable separated by a space.</dd>
         </dl>
         <p class="Pp">Enables the specified plugins and all their dependencies. Unlike <code class="Cm">enable</code>, this command ignores and overwrites any existing enabled plugins. <code class="Cm">set</code> with no plugin arguments is a legal command meaning "disable all plugins".</p>
         <p class="Pp">For example, this command enables the "management" plugin and its dependencies and disables everything else:</p>

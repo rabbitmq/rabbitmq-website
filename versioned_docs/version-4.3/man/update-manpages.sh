@@ -17,6 +17,15 @@ if test -z "$MAKE"; then
 	fi
 fi
 
+if test -z "$TIDY5_BIN"; then
+	if command -v tidy5; then
+		TIDY5_BIN=tidy5
+	else
+		echo "Missing required tidy5"
+		exit 1
+	fi
+fi
+
 rabbit="$umbrella/deps/rabbit"
 $MAKE -C "$rabbit" web-manpages
 			
@@ -34,8 +43,8 @@ title: $name
 ---
 EOF
 
-	tidy5 -qi --wrap 0 \
-		--asxhtml \
+	$TIDY5_BIN -qi --wrap 0 \
+		-asxhtml \
 		--show-body-only yes \
 		--drop-empty-elements yes \
 		--drop-empty-paras yes \
@@ -46,8 +55,6 @@ EOF
 	/<h[1-6]/ {
 		if ($0 ~ /<h1/) {
 			level = "#";
-		} else if ($0 ~ /<h2/) {
-			level = "##";
 		} else if ($0 ~ /<h2/) {
 			level = "##";
 		} else if ($0 ~ /<h3/) {
@@ -67,6 +74,10 @@ EOF
 		title = $0;
 		sub(/ *<\/.*/, "", title);
 		sub(/.*> */, "", title);
+
+		if (id == "SEE_ALSO") {
+			inject_echopid = 1;
+		}
 
 		print level, title, "{#" id "}";
 		next;
@@ -90,6 +101,13 @@ EOF
 		gsub(/>\*</, ">\\&ast;<", title);
 
 		print level "#", title, "{#" id "}";
+		next;
+	}
+	inject_echopid {
+		inject_echopid = 0;
+		line = $0
+		sub(/<\/p>/, ", <a class=\"Xr\" href=\"rabbitmq-echopid.8\">rabbitmq-echopid(8)</a></p>", line);
+		print line;
 		next;
 	}
 	{

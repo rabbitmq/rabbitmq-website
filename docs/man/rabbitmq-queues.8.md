@@ -68,19 +68,20 @@
 #### <code class="Cm">grow</code> <var class="Ar">node</var> <var class="Ar">selector</var> <code class="Fl">--vhost-pattern</code> <var class="Ar">pattern</var> <code class="Fl">--queue-pattern</code> <var class="Ar">pattern</var> <code class="Fl">--errors-only</code> {#grow}
         </dt>
         <dd>
-          <p class="Pp">Adds a new replica on the given node for all or a half of matching quorum queues.</p>
+          <p class="Pp">Adds a new replica on the given node for all or a half of matching queues.</p>
           <p class="Pp">Supported <var class="Ar">selector</var> values are:</p>
           <dl class="Bl-tag">
             <dt >
-#### <b class="Sy">all</b> {#all}
+#### <code class="Cm">all</code> {#all}
             </dt>
-            <dd>Selects all quorum queues</dd>
+            <dd>Selects all replicated queues</dd>
             <dt >
-#### <b class="Sy">even</b> {#even}
+#### <code class="Cm">even</code> {#even}
             </dt>
-            <dd>Selects quorum queues with an even number of replicas</dd>
+            <dd>Selects replicated queues with an even number of replicas</dd>
           </dl>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues grow "rabbit@newhost" "all" --vhost-pattern "a-vhost" --queue-pattern ".*"</code>
           </div>
@@ -93,23 +94,24 @@
           <p class="Pp">Supported <var class="Ar">type</var> values are:</p>
           <dl class="Bl-tag">
             <dt >
-#### <b class="Sy">all</b> {#all~2}
+#### <code class="Cm">all</code> {#all~2}
             </dt>
             <dd>All queue types</dd>
             <dt >
-#### <b class="Sy">quorum</b> {#quorum}
+#### <code class="Cm">quorum</code> {#quorum}
             </dt>
             <dd>Only quorum queues</dd>
             <dt >
-#### <b class="Sy">classic</b> {#classic}
+#### <code class="Cm">classic</code> {#classic}
             </dt>
             <dd>Only classic queues</dd>
             <dt >
-#### <b class="Sy">stream</b> {#stream}
+#### <code class="Cm">stream</code> {#stream}
             </dt>
             <dd>Only streams</dd>
           </dl>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues rebalance "all" --vhost-pattern "a-vhost" --queue-pattern ".*"</code>
           </div>
@@ -118,8 +120,9 @@
 #### <code class="Cm">shrink</code> <var class="Ar">node</var> {#shrink}
         </dt>
         <dd>
-          <p class="Pp">Shrinks quorum queue clusters by removing any members (replicas) on the given node.</p>
+          <p class="Pp">Shrinks queue clusters by removing any members (replicas) on the given node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues shrink "rabbit@decomissioned-node"</code>
           </div>
@@ -133,8 +136,9 @@
 #### <code class="Cm">add_member</code> <var class="Ar">queue</var> <var class="Ar">node</var> <code class="Fl">--vhost</code> <var class="Ar">virtual-host</var> {#add_member}
         </dt>
         <dd>
-          <p class="Pp">Adds a quorum queue member (replica) on the given node.</p>
+          <p class="Pp">Adds a queue member (replica) on the given node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues add_member --vhost "a-vhost" "a-queue" "rabbit@new-node"</code>
           </div>
@@ -143,10 +147,22 @@
 #### <code class="Cm">delete_member</code> <var class="Ar">queue</var> <var class="Ar">node</var> <code class="Fl">--vhost</code> <var class="Ar">virtual-host</var> {#delete_member}
         </dt>
         <dd>
-          <p class="Pp">Removes a quorum queue member (replica) on the given node.</p>
+          <p class="Pp">Removes a queue member (replica) on the given node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues delete_member --vhost "a-vhost" "a-queue" "rabbit@decomissioned-node"</code>
+          </div>
+        </dd>
+        <dt >
+#### <code class="Cm">transfer_leadership</code> <var class="Ar">queue</var> <var class="Ar">node</var> <code class="Fl">--vhost</code> <var class="Ar">virtual-host</var> {#transfer_leadership}
+        </dt>
+        <dd>
+          <p class="Pp">Transfers the leadership of a quorum queue to the given node.</p>
+          <p class="Pp">Example:</p>
+          <p class="Pp"></p>
+          <div class="Bd Bd-indent lang-bash">
+            <code class="Li">rabbitmq-queues transfer_leadership --vhost "a-vhost" "a-queue" "rabbit@new-leader-node"</code>
           </div>
         </dd>
       </dl>
@@ -158,8 +174,9 @@
 #### <code class="Cm">quorum_status</code> <var class="Ar">queue</var> <code class="Fl">--vhost</code> <var class="Ar">virtual-host</var> {#quorum_status}
         </dt>
         <dd>
-          <p class="Pp">Displays quorum status of a quorum queue.</p>
+          <p class="Pp">Displays quorum status of a queue.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues quorum_status --vhost "a-vhost" "a-queue"</code>
           </div>
@@ -170,6 +187,7 @@
         <dd>
           <p class="Pp">Displays the details of a message at the given position in the queue. This command is currently only supported by quorum queues.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues peek --vhost "a-vhost" "a-queue" "1"</code>
           </div>
@@ -180,6 +198,7 @@
         <dd>
           <p class="Pp">Health check that exits with a non-zero code if there are policies in the cluster that enable classic queue mirroring. Classic queue mirroring has been deprecated since 2021 and was completely removed in the RabbitMQ 4.0 development cycle.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues check_if_cluster_has_classic_queue_mirroring_policy</code>
           </div>
@@ -190,6 +209,7 @@
         <dd>
           <p class="Pp">Health check that exits with a non-zero code if there are queues with minimum online quorum (queues that would lose their quorum if the target node is shut down).</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-queues check_if_node_is_quorum_critical</code>
           </div>

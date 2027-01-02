@@ -70,6 +70,7 @@
         <dd>
           <p class="Pp">Adds a stream replica on the given node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams add_replica --vhost "a-vhost" "a-queue" "rabbit@new-node"</code>
           </div>
@@ -80,8 +81,20 @@
         <dd>
           <p class="Pp">Removes a stream replica on the given node.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams delete_replica --vhost "a-vhost" "a-queue" "rabbit@decomissioned-node"</code>
+          </div>
+        </dd>
+        <dt >
+#### <code class="Cm">transfer_leadership</code> <var class="Ar">stream</var> <var class="Ar">node</var> <code class="Fl">--vhost</code> <var class="Ar">virtual-host</var> {#transfer_leadership}
+        </dt>
+        <dd>
+          <p class="Pp">Transfers the leadership of a stream to the given node.</p>
+          <p class="Pp">Example:</p>
+          <p class="Pp"></p>
+          <div class="Bd Bd-indent lang-bash">
+            <code class="Li">rabbitmq-streams transfer_leadership --vhost "a-vhost" "a-stream" "rabbit@new-leader-node"</code>
           </div>
         </dd>
       </dl>
@@ -95,6 +108,7 @@
         <dd>
           <p class="Pp">Displays the status of a stream.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams stream_status --vhost "a-vhost" "a-stream"</code>
           </div>
@@ -105,6 +119,7 @@
         <dd>
           <p class="Pp">Restarts a stream including all of it's replicas. The optional preferred node flag instructs the command to try to place the leader on a specific node during the restart.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams restart_stream --vhost "a-vhost" "a-stream" --preferred-leader-node "node"</code>
           </div>
@@ -120,6 +135,7 @@
         <dd>
           <p class="Pp">Trigger a rebalancing to activate a consumer in a single active consumer group.</p>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams activate_stream_consumer --stream stream --reference app-1</code>
           </div>
@@ -182,6 +198,10 @@ blocked
 #### <code class="Cm">peer_cert_subject</code> {#peer_cert_subject}
             </dt>
             <dd>The subject of the peer's SSL certificate, in RFC4514 form.</dd>
+            <dt >
+#### <code class="Cm">peer_cert_serial_number</code> {#peer_cert_serial_number}
+            </dt>
+            <dd>The serial number of the peer's SSL certificate, in hexadecimal form.</dd>
             <dt >
 #### <code class="Cm">peer_cert_validity</code> {#peer_cert_validity}
             </dt>
@@ -286,7 +306,6 @@ waiting
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams list_stream_consumers connection_pid subscription_id stream</code>
           </div>
-          <p class="Pp"></p>
         </dd>
         <dt >
 #### <code class="Cm">list_stream_publishers</code> [<code class="Fl">-p</code> <var class="Ar">vhost</var>] [<var class="Ar">publisherinfoitem ...</var>] {#list_stream_publishers}
@@ -365,7 +384,6 @@ The default is <code class="Cm">balanced</code>
             <dt><var class="Ar">vhost</var></dt>
             <dd>The virtual host of the super stream.</dd>
           </dl>
-          <p class="Pp"></p>
         </dd>
         <dt >
 #### <code class="Cm">list_stream_consumer_groups</code> [<code class="Fl">-p</code> <var class="Ar">vhost</var>] [<var class="Ar">groupinfoitem ...</var>] {#list_stream_consumer_groups}
@@ -389,7 +407,6 @@ The default is <code class="Cm">balanced</code>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams list_stream_consumer_groups stream reference consumers</code>
           </div>
-          <p class="Pp"></p>
         </dd>
         <dt >
 #### <code class="Cm">list_stream_group_consumers</code> <code class="Fl">--stream</code> <var class="Ar">stream</var> <code class="Fl">--reference</code> <var class="Ar">reference</var> [<code class="Fl">--vhost</code> <var class="Ar">vhost</var>] [<var class="Ar">consumerinfoitem ...</var>] {#list_stream_group_consumers}
@@ -430,7 +447,6 @@ inactive
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams list_stream_group_consumers --stream stream-1 --reference stream-1 connection_name state</code>
           </div>
-          <p class="Pp"></p>
         </dd>
         <dt >
 #### <code class="Cm">list_stream_tracking</code> <var class="Ar">stream</var> [<code class="Fl">--all</code> | <code class="Fl">--offset</code> | <code class="Fl">--writer</code>] [<code class="Fl">--vhost</code> <var class="Ar">vhost</var>] {#list_stream_tracking}
@@ -457,8 +473,20 @@ inactive
             <dd>List only writer deduplication tracking information.</dd>
           </dl>
           <p class="Pp">Example:</p>
+          <p class="Pp"></p>
           <div class="Bd Bd-indent lang-bash">
             <code class="Li">rabbitmq-streams list_stream_tracking stream-1 --offset</code>
+          </div>
+        </dd>
+        <dt >
+#### <code class="Cm">reset_offset</code> <code class="Fl">--stream</code> <var class="Ar">stream</var> <code class="Fl">--reference</code> <var class="Ar">reference</var> [<code class="Fl">--vhost</code> <var class="Ar">vhost</var>] {#reset_offset}
+        </dt>
+        <dd>
+          <p class="Pp">Reset the stored offset for a consumer name on a stream.</p>
+          <p class="Pp">Example:</p>
+          <p class="Pp"></p>
+          <div class="Bd Bd-indent lang-bash">
+            <code class="Li">rabbitmq-streams reset_offset --stream stream --reference app-1</code>
           </div>
         </dd>
       </dl>
